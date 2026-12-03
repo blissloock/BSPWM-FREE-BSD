@@ -1,0 +1,5810 @@
+diff --git a/config/alacritty/alacritty.toml b/config/alacritty/alacritty.toml
+index 689e1a8..b3c7540 100644
+--- a/config/alacritty/alacritty.toml
++++ b/config/alacritty/alacritty.toml
+@@ -42,4 +42,4 @@ multiplier = 3
+ [bell]
+ animation = "Linear"
+ duration = 0
+-command = { program = "paplay", args = ["/usr/share/sounds/freedesktop/stereo/dialog-error.oga"] }
++command = { program = "paplay", args = ["/usr/local/share/sounds/freedesktop/stereo/dialog-error.oga"] }
+diff --git a/config/bspwm/bars/bar01/modules.ini b/config/bspwm/bars/bar01/modules.ini
+index 030e006..954c079 100644
+--- a/config/bspwm/bars/bar01/modules.ini
++++ b/config/bspwm/bars/bar01/modules.ini
+@@ -35,55 +35,29 @@ label-background = ${color.pill}
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-mount-0 = /
+-
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = false
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = ""
+-format-mounted-prefix-background = ${color.pill}
+-format-mounted-prefix-foreground = ${color.magenta}
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix = ""
+-format-unmounted-prefix-background = ${color.pill}
+-format-unmounted-prefix-foreground = ${color.magenta}
+-
+-label-mounted = "%used%"
+-label-mounted-padding = 1
+-label-mounted-background = ${color.pill}
+-
+-label-unmounted = %mountpoint%: not mounted
+-label-unmounted-padding = 1
+-label-unmounted-background = ${color.pill}
++format-prefix = ""
++format-prefix-background = ${color.pill}
++format-prefix-foreground = ${color.magenta}
++label-padding = 1
++label-background = ${color.pill}
++label = "%output%"
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-
+-format-connected = <label-connected>
+-format-connected-prefix = ""
+-format-connected-prefix-foreground = ${color.green}
+-format-connected-background = ${color.pill}
+-
+-speed-unit = ""
+-label-connected = " %{A1:OpenApps --netmanager:}%downspeed%%{A}"
+-label-connected-background = ${color.pill}
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = ""
+-format-disconnected-background = ${color.pill}
+-format-disconnected-prefix-foreground = ${color.red}
+-
+-label-disconnected = " %{A1:OpenApps --netmanager:}Offline%{A}"
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++format-prefix = ""
++format-prefix-foreground = ${color.green}
++format-background = ${color.pill}
++label-background = ${color.pill}
++label = " %{A1:OpenApps --netmanager:}%output%%{A}"
+ 
+ ######################################################
+ 
+@@ -114,65 +88,29 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = false
+-
+-format = <ramp><label>
+-label = "%percentage%%"
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
+ label-padding = 2 pt
+-
+-ramp-0 = 
+-ramp-1 = 
+-ramp-2 = 
+-ramp-font = 2
+-ramp-foreground = ${color.yellow}
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-foreground = ${color.yellow}
++label = "%output%"
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-format-charging-background = ${color.pill}
+-label-charging = "%percentage%%"
+-label-charging-padding = 1
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-format-discharging-background = ${color.pill}
+-label-discharging = "%percentage%%"
+-label-discharging-padding = 1
+-
+-format-full = <label-full>
+-format-full-prefix = ""
+-format-full-prefix-font = 2
+-format-full-background = ${color.pill}
+-format-full-prefix-foreground = ${color.green}
+-label-full = "%percentage%%"
+-label-full-padding = 1
+-
+-ramp-capacity-0 = 
+-ramp-capacity-1 = 
+-ramp-capacity-2 = 
+-ramp-capacity-3 = 
+-ramp-capacity-4 = 
+-ramp-capacity-foreground = ${color.yellow}
+-ramp-capacity-font = 2
+-
+-animation-charging-0 = 
+-animation-charging-1 = 
+-animation-charging-2 = 
+-animation-charging-3 = 
+-animation-charging-4 = 
+-animation-charging-foreground = ${color.green}
+-animation-charging-font = 2
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++format-background = ${color.pill}
++label-padding = 1
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-foreground = ${color.yellow}
++label = "%output%"
+ 
+ ######################################################
+ 
+@@ -285,7 +223,7 @@ click-left = OpenApps --checkupdates
+ 
+ [module/launcher]
+ type = custom/text
+-label = "󰣇"
++label = ""
+ label-background = ${color.bg}
+ 
+ click-left = OpenApps --menu
+diff --git a/config/bspwm/bars/bar02/scripts/Network b/config/bspwm/bars/bar02/scripts/Network
+index 96ecaf1..d536ad6 100755
+--- a/config/bspwm/bars/bar02/scripts/Network
++++ b/config/bspwm/bars/bar02/scripts/Network
+@@ -10,25 +10,14 @@
+ # =============================================================
+ 
+ is_online() {
+-    ping -c 1 -W 1 archlinux.org >/dev/null 2>&1
++    ping -c 1 -t 2 freebsd.org >/dev/null 2>&1
+ }
+ 
+-iface=$(ip route show default 2>/dev/null | awk '{print $5; exit}')
+-
+ ICON="images/no-wifi.png"
+ STATUS="Offline"
+-
+ if is_online; then
+     ICON="images/wifi.png"
+-
+-    case "$iface" in
+-        e*) STATUS="$iface" ;;  # ethernet
+-        *)
+-            if command -v nmcli >/dev/null 2>&1; then
+-                STATUS=$(nmcli -t -f active,ssid dev wifi show | sed -n '1{s/SSID: //p}')
+-            fi
+-            ;;
+-    esac
++    STATUS=$("$HOME"/.config/bspwm/bin/fbsd-status netname)
+ fi
+ 
+ case "$1" in
+diff --git a/config/bspwm/bars/bar03/modules.ini b/config/bspwm/bars/bar03/modules.ini
+index 0f044f0..f709b46 100644
+--- a/config/bspwm/bars/bar03/modules.ini
++++ b/config/bspwm/bars/bar03/modules.ini
+@@ -28,72 +28,37 @@ label-padding = 1
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-
+-mount-0 = /
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = true
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = ""
+-format-mounted-prefix-padding = 1
+-format-mounted-prefix-font = 2
+-format-mounted-prefix-background = ${color.yellow}
+-format-mounted-prefix-foreground = ${color.bg}
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix = ""
+-format-unmounted-prefix-padding = 1
+-format-unmounted-prefix-font = 2
+-format-unmounted-prefix-background = ${color.yellow}
+-format-unmounted-prefix-foreground = ${color.bg}
+-
+-label-mounted = %used%
+-label-mounted-padding = 1
+-label-mounted-background = ${color.pill}
+-label-mounted-foreground = ${color.fg}
+-
+-label-unmounted = %mountpoint%: not mounted
+-label-unmounted-padding = 1
+-label-unmounted-background = ${color.pill}
+-label-unmounted-foreground = ${color.fg}
++format-prefix = ""
++format-prefix-padding = 1
++format-prefix-font = 2
++format-prefix-background = ${color.yellow}
++format-prefix-foreground = ${color.bg}
++label-padding = 1
++label-background = ${color.pill}
++label-foreground = ${color.fg}
++label = %output%
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-
+-format-connected = <label-connected>
+-format-connected-prefix = ""
+-format-connected-prefix-font = 2
+-format-connected-prefix-padding = 1
+-format-connected-prefix-foreground = ${color.bg}
+-format-connected-prefix-background = ${color.green}
+-
+-speed-unit = ""
+-label-connected = "%{A1:OpenApps --netmanager:}%netspeed%%{A}"
+-label-connected-padding = 1
+-label-connected-background = ${color.pill}
+-label-connected-foreground = ${color.fg}
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = ""
+-format-disconnected-prefix-font = 2
+-format-disconnected-prefix-padding = 1
+-format-disconnected-prefix-background = ${color.green}
+-format-disconnected-prefix-foreground = ${color.bg}
+-
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A}"
+-label-disconnected-padding = 1
+-label-disconnected-background = ${color.pill}
+-label-disconnected-foreground = ${color.red}
+-
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++format-prefix = ""
++format-prefix-font = 2
++format-prefix-padding = 1
++format-prefix-foreground = ${color.bg}
++format-prefix-background = ${color.green}
++label-padding = 1
++label-background = ${color.pill}
++label-foreground = ${color.fg}
+ click-left = NetManagerDM
++label = "%{A1:OpenApps --netmanager:}%output%%{A}"
+ 
+ ######################################################
+ 
+@@ -132,82 +97,36 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = false
+-
+-format = <ramp><label>
+-label = "%percentage%%"
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
+ label-padding = 1
+ label-background = ${color.pill}
+ label-foreground = ${color.fg}
+-
+-ramp-0 = 
+-ramp-1 = 
+-ramp-2 = 
+-ramp-padding = 1
+-ramp-background = ${color.red}
+-ramp-foreground = ${color.bg}
+-ramp-font = 2
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-foreground = ${color.bg}
++format-prefix-background = ${color.red}
++format-prefix-padding = 1
++label = "%output%"
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-format-charging-prefix = ""
+-format-charging-prefix-font = 2
+-format-charging-prefix-padding = 1
+-format-charging-prefix-background = ${color.yellow}
+-format-charging-prefix-foreground = ${color.bg}
+-label-charging = "%percentage%% "
+-label-charging-background = ${color.pill}
+-label-charging-foreground = ${color.fg}
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-label-discharging-padding = 1
+-label-discharging-background = ${color.pill}
+-label-discharging-foreground = ${color.fg}
+-label-discharging = "%percentage%%"
+-
+-format-full = <label-full>
+-format-full-prefix = ""
+-format-full-prefix-font = 2
+-format-full-prefix-padding = 1
+-format-full-prefix-background = ${color.green}
+-format-full-prefix-foreground = ${color.bg}
+-label-full = "%percentage%%"
+-label-full-padding = 1
+-label-full-background = ${color.pill}
+-label-full-foreground = ${color.fg}
+-
+-ramp-capacity-0 = 
+-ramp-capacity-1 = 
+-ramp-capacity-2 = 
+-ramp-capacity-3 = 
+-ramp-capacity-4 = 
+-ramp-capacity-foreground = ${color.bg}
+-ramp-capacity-background = ${color.blue}
+-ramp-capacity-padding = 1
+-ramp-capacity-font = 2
+-
+-animation-charging-0 = 
+-animation-charging-1 = 
+-animation-charging-2 = 
+-animation-charging-3 = 
+-animation-charging-4 = 
+-animation-charging-foreground = ${color.fg}
+-animation-charging-background = ${color.pill}
+-animation-charging-font = 2
+-animation-charging-padding = 1
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++label-padding = 1
++label-background = ${color.pill}
++label-foreground = ${color.fg}
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-foreground = ${color.bg}
++format-prefix-background = ${color.blue}
++format-prefix-padding = 1
++label = "%output%"
+ 
+ ######################################################
+ 
+@@ -277,7 +196,7 @@ click-left = OpenApps --checkupdates
+ [module/launcher]
+ type = custom/text
+ 
+-label = 󰣇
++label = 
+ label-foreground = ${color.black}
+ label-background = ${color.green}
+ label-padding    = 1
+diff --git a/config/bspwm/bars/bar04/modules.ini b/config/bspwm/bars/bar04/modules.ini
+index 103efb2..fb95ad0 100644
+--- a/config/bspwm/bars/bar04/modules.ini
++++ b/config/bspwm/bars/bar04/modules.ini
+@@ -111,61 +111,34 @@ label-foreground= ${color.bg}
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-
+-mount-0 = /
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = false
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = 
+-format-mounted-prefix-padding = 4 pt
+-format-mounted-prefix-foreground = ${color.bg}
+-format-mounted-prefix-background = ${color.red}
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix = 
+-format-unmounted-prefix-background = ${color.red}
+-
+-label-mounted = %used%
+-label-mounted-padding-right = 4 pt
+-label-mounted-foreground = ${color.bg}
+-label-mounted-background = ${color.red}
+-label-unmounted = %mountpoint%: not mounted
+-label-unmounted-padding-right = 4 pt
+-label-unmounted-foreground = ${color.bg}
+-label-unmounted-background = ${color.red}
++format-prefix = 
++format-prefix-padding = 4 pt
++format-prefix-foreground = ${color.bg}
++format-prefix-background = ${color.red}
++label-padding-right = 4 pt
++label-foreground = ${color.bg}
++label-background = ${color.red}
++label = %output%
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-speed-unit = ""
+-
+-format-connected = <label-connected>
+-format-connected-prefix = 
+-format-connected-prefix-padding = 4 pt
+-label-connected = "%{A1:OpenApps --netmanager:}%netspeed%%{A}"
+-label-connected-padding-right = 4 pt
+-format-connected-prefix-foreground = ${color.bg}
+-format-connected-prefix-background = ${color.orange}
+-label-connected-foreground = ${color.bg}
+-label-connected-background = ${color.orange}
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = 
+-format-disconnected-prefix-padding = 4 pt
+-format-disconnected-foreground = ${color.bg}
+-format-disconnected-background = ${color.orange}
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A}"
+-label-disconnected-padding-right = 4 pt
+-label-disconnected-foreground = ${color.bg}
+-label-disconnected-background = ${color.orange}
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++format-prefix = 
++format-prefix-padding = 4 pt
++label-padding-right = 4 pt
++format-prefix-foreground = ${color.bg}
++format-prefix-background = ${color.orange}
++label-foreground = ${color.bg}
++label-background = ${color.orange}
++label = "%{A1:OpenApps --netmanager:}%output%%{A}"
+ 
+ ######################################################
+ 
+@@ -200,68 +173,28 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = false
+-
+-format = <ramp><label>
+-label = "%percentage%%"
+-
+-ramp-0 = 󱩎
+-ramp-1 = 󱩎
+-ramp-2 = 󱩑
+-ramp-3 = 󱩑
+-ramp-4 = 󱩓
+-ramp-5 = 󱩓
+-ramp-6 = 󱩓
+-ramp-7 = 󱩖
+-ramp-8 = 󱩖
+-ramp-9 = 󱩖
+-ramp-font = 2
+-ramp-padding = 4pt
+-ramp-foreground = ${color.amber}
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
++format-prefix = "󱩖 "
++format-prefix-font = 2
++format-prefix-foreground = ${color.amber}
++format-prefix-padding = 4pt
++label = "%output%"
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-label-charging = %percentage%%
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-label-discharging = %percentage%%
+-
+-format-full = <label-full>
+-format-full-prefix = 
+-format-full-prefix-font = 3
+-format-full-prefix-foreground = ${color.green}
+-label-full = " %percentage%%"
+-
+-ramp-capacity-0 = 
+-ramp-capacity-1 = 
+-ramp-capacity-2 = 
+-ramp-capacity-3 = 
+-ramp-capacity-4 = 
+-ramp-capacity-foreground = ${color.yellow}
+-ramp-capacity-font = 3
+-ramp-capacity-padding = 4 pt
+-
+-animation-charging-0 = 
+-animation-charging-1 = 
+-animation-charging-2 = 
+-animation-charging-3 = 
+-animation-charging-4 = 
+-animation-charging-foreground = ${color.green}
+-animation-charging-font = 3
+-animation-charging-padding = 4 pt
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++format-prefix = " "
++format-prefix-font = 3
++format-prefix-foreground = ${color.yellow}
++format-prefix-padding = 4 pt
++label = %output%
+ 
+ ######################################################
+ 
+@@ -361,7 +294,7 @@ click-left = OpenApps --checkupdates
+ [module/launcher]
+ type = custom/text
+ 
+-label = 󰣇
++label = 
+ label-foreground = ${color.blue}
+ 
+ click-left = OpenApps --menu
+diff --git a/config/bspwm/bars/bar05/modules.ini b/config/bspwm/bars/bar05/modules.ini
+index 9303d84..2a83bed 100644
+--- a/config/bspwm/bars/bar05/modules.ini
++++ b/config/bspwm/bars/bar05/modules.ini
+@@ -34,54 +34,29 @@ label = "%time%%date%"
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-mount-0 = /
+-
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = false
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = "Disk: "
+-format-mounted-prefix-foreground = ${color.purple}
+-format-mounted-prefix-background = ${color.pill}
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix = "Disk: "
+-
+-label-mounted = "%used%  "
+-label-mounted-background = ${color.pill}
+-
+-label-unmounted = %mountpoint%: not mounted
+-label-unmounted-background = ${color.pill}
++format-prefix = "Disk: "
++format-prefix-foreground = ${color.purple}
++format-prefix-background = ${color.pill}
++label-background = ${color.pill}
++label = "%output%  "
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-
+-format-connected = <label-connected>
+-format-connected-prefix = "NET: "
+-format-connected-background = ${color.pill}
+-format-connected-foreground = ${color.green}
+-
+-speed-unit = ""
+-label-connected = "%{A1:OpenApps --netmanager:}%netspeed%%{A}"
+-label-connected-background = ${color.pill}
+-label-connected-foreground = ${color.yellow}
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = "NET: "
+-format-disconnected-background = ${color.pill}
+-format-disconnected-foreground = ${color.red}
+-
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A}"
+-label-disconnected-background = ${color.pill}
+-label-disconnected-foreground = ${color.red}
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++format-prefix = "NET: "
++format-background = ${color.pill}
++format-foreground = ${color.green}
++label-background = ${color.pill}
++label-foreground = ${color.yellow}
++label = "%{A1:OpenApps --netmanager:}%output%%{A}"
+ 
+ ######################################################
+ 
+@@ -112,68 +87,28 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = false
+-
+-format = <ramp><label>
+-label = "%percentage%% "
+-
+-ramp-0 = 󰃚
+-ramp-1 = 󰃚
+-ramp-2 = 󰃝
+-ramp-3 = 󰃝
+-ramp-4 = 󰃟
+-ramp-5 = 󰃟
+-ramp-6 = 󰃠
+-ramp-7 = 󰃠
+-ramp-font = 2
+-ramp-padding = 3pt
+-ramp-foreground = ${color.yellow}
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
++format-prefix = "󰃠 "
++format-prefix-font = 2
++format-prefix-foreground = ${color.yellow}
++format-prefix-padding = 3pt
++label = "%output% "
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-format-charging-prefix-foreground = ${color.red}
+-label-charging = %percentage%%
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-label-discharging = %percentage%%
+-
+-format-full = <label-full>
+-format-full-prefix = 
+-format-full-prefix-font = 5
+-format-full-prefix-padding = 3 pt
+-format-full-prefix-foreground = ${color.green}
+-label-full = "%percentage%%"
+-
+-ramp-capacity-0 = 
+-ramp-capacity-1 = 
+-ramp-capacity-2 = 
+-ramp-capacity-3 = 
+-ramp-capacity-4 = 
+-ramp-capacity-foreground = ${color.yellow}
+-ramp-capacity-font = 5
+-ramp-capacity-padding = 3 pt
+-
+-animation-charging-0 = 
+-animation-charging-1 = 
+-animation-charging-2 = 
+-animation-charging-3 = 
+-animation-charging-4 = 
+-animation-charging-foreground = ${color.green}
+-animation-charging-font = 5
+-animation-charging-padding = 3 pt
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++format-prefix = " "
++format-prefix-font = 5
++format-prefix-foreground = ${color.yellow}
++format-prefix-padding = 3 pt
++label = %output%
+ 
+ ######################################################
+ 
+@@ -344,7 +279,7 @@ click-left = OpenApps --checkupdates
+ [module/launcher]
+ type = custom/text
+ 
+-label = 󰣇
++label = 
+ label-font = 3
+ label-foreground = ${color.fg}
+ 
+diff --git a/config/bspwm/bars/bar06/modules.ini b/config/bspwm/bars/bar06/modules.ini
+index e2a0efd..ca59a13 100644
+--- a/config/bspwm/bars/bar06/modules.ini
++++ b/config/bspwm/bars/bar06/modules.ini
+@@ -20,56 +20,30 @@ label = "%time%%date%"
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-
+-mount-0 = /
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = true
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = "DISK"
+-format-mounted-prefix-font = 1
+-format-mounted-prefix-foreground = ${color.red}
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix-font = 1
+-format-unmounted-prefix = "DISK"
+-
+-label-mounted = %used%
+-label-mounted-padding = 2pt
+-label-mounted-font = 5
+-label-unmounted = %mountpoint%: not mounted
+-label-unmounted-padding = 2pt
+-label-unmounted-font = 5
++format-prefix = "DISK"
++format-prefix-font = 1
++format-prefix-foreground = ${color.red}
++label-padding = 2pt
++label-font = 5
++label = %output%
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-
+-format-connected = <label-connected>
+-format-connected-prefix = "NET"
+-format-connected-prefix-foreground = ${color.green}
+-format-connected-prefix-font = 1
+-
+-speed-unit = ""
+-label-connected = "%{A1:OpenApps --netmanager:}%netspeed%%{A}"
+-label-connected-padding = 2pt
+-label-connected-font = 5
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = "NET"
+-format-disconnected-prefix-font = 1
+-format-disconnected-prefix-foreground = ${color.red}
+-
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A}"
+-label-disconnected-padding = 2pt
+-label-disconnected-font = 5
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++format-prefix = "NET"
++format-prefix-foreground = ${color.green}
++format-prefix-font = 1
++label-padding = 2pt
++label-font = 5
++label = "%{A1:OpenApps --netmanager:}%output%%{A}"
+ 
+ ######################################################
+ 
+@@ -100,66 +74,30 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = false
+-
+-format = <ramp><label>
+-label = %percentage%%
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
+ label-padding = 2pt
+ label-font = 5
+-
+-ramp-0 = 
+-ramp-1 = 
+-ramp-2 = 
+-ramp-font = 2
+-ramp-foreground = ${color.yellow}
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-foreground = ${color.yellow}
++label = %output%
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-label-charging = %percentage%%
+-label-charging-padding = 2pt
+-label-charging-font = 5
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-label-discharging = %percentage%%
+-label-discharging-font = 5
+-label-discharging-padding = 2pt
+-
+-format-full = <label-full>
+-format-full-prefix = 
+-format-full-prefix-font = 2
+-format-full-prefix-foreground = ${color.green}
+-label-full = %percentage%%
+-label-full-padding = 2pt
+-label-full-font = 5
+-
+-ramp-capacity-0 = 
+-ramp-capacity-1 = 
+-ramp-capacity-2 = 
+-ramp-capacity-3 = 
+-ramp-capacity-4 = 
+-ramp-capacity-foreground = ${color.purple}
+-ramp-capacity-font = 2
+-
+-animation-charging-0 = 
+-animation-charging-1 = 
+-animation-charging-2 = 
+-animation-charging-3 = 
+-animation-charging-4 = 
+-animation-charging-foreground = ${color.green}
+-animation-charging-font = 2
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++label-font = 5
++label-padding = 2pt
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-foreground = ${color.purple}
++label = %output%
+ 
+ ######################################################
+ [module/weather]
+@@ -237,7 +175,7 @@ click-left = OpenApps --checkupdates
+ [module/launcher]
+ type = custom/text
+ 
+-format-prefix = "󰣇"
++format-prefix = ""
+ format-prefix-font = 4
+ format-prefix-foreground = ${color.green}
+ 
+diff --git a/config/bspwm/bars/bar07/modules.ini b/config/bspwm/bars/bar07/modules.ini
+index bfc1b2a..5394ced 100644
+--- a/config/bspwm/bars/bar07/modules.ini
++++ b/config/bspwm/bars/bar07/modules.ini
+@@ -40,57 +40,31 @@ label = "%time%%date%"
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-
+-mount-0 = /
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = true
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = " "
+-format-mounted-prefix-font = 2
+-format-mounted-prefix-background = ${color.pill}
+-format-mounted-prefix-foreground = ${color.yellow}
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix-font = 2
+-format-unmounted-prefix = " "
+-
+-label-mounted = %used%
+-label-mounted-background = ${color.pill}
+-
+-label-unmounted = %mountpoint%: not mounted
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-background = ${color.pill}
++format-prefix-foreground = ${color.yellow}
++label-background = ${color.pill}
++label = %output%
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-
+-format-connected = <label-connected>
+-format-connected-prefix = " "
+-format-connected-prefix-font = 2
+-format-connected-background = ${color.pill}
+-format-connected-foreground = ${color.green}
+-
+-speed-unit = ""
+-label-connected = "%{A1:OpenApps --netmanager:}%netspeed%%{A}"
+-label-connected-background = ${color.pill}
+-label-connected-foreground = ${color.fg}
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = " "
+-format-disconnected-prefix-font = 2
+-format-disconnected-prefix-background = ${color.pill}
+-format-disconnected-foreground = ${color.red}
+-
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A}"
+-label-disconnected-background = ${color.pill}
+-label-disconnected-foreground = ${color.red}
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++format-prefix = " "
++format-prefix-font = 2
++format-background = ${color.pill}
++format-foreground = ${color.green}
++label-background = ${color.pill}
++label-foreground = ${color.fg}
++label = "%{A1:OpenApps --netmanager:}%output%%{A}"
+ 
+ ######################################################
+ 
+@@ -131,68 +105,30 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = false
+-
+-format = <ramp><label>
+-label = %percentage%%
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
+ label-padding-left = 3pt
+-
+-ramp-0 = 
+-ramp-1 = 
+-ramp-2 = 
+-ramp-font = 2
+-ramp-foreground = ${color.yellow}
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-foreground = ${color.yellow}
++label = %output%
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-format-charging-background = ${color.pill}
+-label-charging = %percentage%%
+-label-charging-padding-left = 3pt
+-label-charging-padding-right = 7pt
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-format-discharging-background = ${color.pill}
+-label-discharging = %percentage%%
+-label-discharging-padding-left = 3pt
+-label-discharging-padding-right = 7pt
+-
+-format-full = <label-full>
+-format-full-background = ${color.pill}
+-format-full-prefix = 
+-format-full-prefix-font = 2
+-format-full-prefix-foreground = ${color.green}
+-label-full = %percentage%%
+-label-full-padding-left = 3pt
+-label-full-padding-right = 7pt
+-
+-ramp-capacity-0 = 
+-ramp-capacity-1 = 
+-ramp-capacity-2 = 
+-ramp-capacity-3 = 
+-ramp-capacity-4 = 
+-ramp-capacity-foreground = ${color.blue}
+-ramp-capacity-font = 2
+-
+-animation-charging-0 = 
+-animation-charging-1 = 
+-animation-charging-2 = 
+-animation-charging-3 = 
+-animation-charging-4 = 
+-animation-charging-foreground = ${color.green}
+-animation-charging-font = 2
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++format-background = ${color.pill}
++label-padding-left = 3pt
++label-padding-right = 7pt
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-foreground = ${color.blue}
++label = %output%
+ 
+ ######################################################
+ 
+@@ -262,7 +198,7 @@ click-left = OpenApps --checkupdates
+ [module/launcher]
+ type = custom/text
+ 
+-label = 󰣇
++label = 
+ label-foreground = ${color.blue-arch}
+ label-font = 4
+ 
+diff --git a/config/bspwm/bars/bar08/modules.ini b/config/bspwm/bars/bar08/modules.ini
+index 91ad9aa..86bd265 100644
+--- a/config/bspwm/bars/bar08/modules.ini
++++ b/config/bspwm/bars/bar08/modules.ini
+@@ -26,52 +26,28 @@ label = " %time%%date% "
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-
+-mount-0 = /
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = true
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = "  "
+-format-mounted-prefix-font = 2
+-format-mounted-prefix-background = ${color.pill}
+-format-mounted-prefix-foreground = ${color.blue}
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix-font = 2
+-format-unmounted-prefix = "  "
+-
+-label-mounted = "%used% "
+-label-mounted-background = ${color.pill}
+-
+-label-unmounted = "%mountpoint%: not mounted "
++format-prefix = "  "
++format-prefix-font = 2
++format-prefix-background = ${color.pill}
++format-prefix-foreground = ${color.blue}
++label-background = ${color.pill}
++label = "%output% "
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-
+-format-connected = <label-connected>
+-format-connected-prefix = " "
+-format-connected-prefix-font = 2
+-format-connected-prefix-foreground = ${color.blue}
+-
+-speed-unit = ""
+-label-connected = "%{A1:OpenApps --netmanager:}%local_ip%%{A} "
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = " "
+-format-disconnected-prefix-font = 2
+-format-disconnected-prefix-foreground = ${color.blue}
+-
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A} "
+-label-disconnected-foreground = ${color.blue}
++format = <label>
++type = custom/script
++exec = fbsd-status ip
++interval = 3
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-foreground = ${color.blue}
++label = "%{A1:OpenApps --netmanager:}%output%%{A} "
+ 
+ ######################################################
+ 
+@@ -112,63 +88,29 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = false
+-
+-format = <ramp><label>
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
+ format-background = ${color.pill}
+-label = "%percentage%% "
+ label-padding-left = 3pt
+-
+-ramp-0 = " "
+-ramp-1 = " "
+-ramp-2 = " "
+-ramp-font = 2
+-ramp-foreground = ${color.yellow}
++format-prefix = "  "
++format-prefix-font = 2
++format-prefix-foreground = ${color.yellow}
++label = "%output% "
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-format-charging-background = ${color.pill}
+-label-charging = " %percentage%% "
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-format-discharging-background = ${color.pill}
+-label-discharging = " %percentage%% "
+-
+-format-full = <label-full>
+-format-full-background = ${color.pill}
+-format-full-prefix = " "
+-format-full-prefix-font = 2
+-format-full-prefix-foreground = ${color.green}
+-label-full = " %percentage%% "
+-
+-ramp-capacity-0 = " "
+-ramp-capacity-1 = " "
+-ramp-capacity-2 = " "
+-ramp-capacity-3 = " "
+-ramp-capacity-4 = " "
+-ramp-capacity-foreground = ${color.blue}
+-ramp-capacity-font = 2
+-
+-animation-charging-0 = " "
+-animation-charging-1 = " "
+-animation-charging-2 = " "
+-animation-charging-3 = " "
+-animation-charging-4 = " "
+-animation-charging-foreground = ${color.green}
+-animation-charging-font = 2
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++format-background = ${color.pill}
++format-prefix = "  "
++format-prefix-font = 2
++format-prefix-foreground = ${color.blue}
++label = " %output% "
+ 
+ ######################################################
+ 
+@@ -238,7 +180,7 @@ click-left = OpenApps --checkupdates
+ [module/launcher]
+ type = custom/text
+ 
+-label = 󰣇
++label = 
+ label-foreground = ${color.yellow}
+ label-font = 4
+ 
+@@ -381,13 +323,13 @@ click-left = OpenApps --bluetooth
+ #####################################################
+ 
+ [module/vpn]
+-type = internal/network
+-interface = tun0
+-
+-format-connected-prefix = " "
+-format-connected-prefix-font = 2
+-label-connected = "%local_ip% "
+-format-connected-prefix-foreground = ${color.blue}
++type = custom/script
++exec = fbsd-status vpn
++interval = 3
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-foreground = ${color.blue}
++label = "%output% "
+ 
+ [module/target]
+ type=custom/script
+diff --git a/config/bspwm/bars/bar09/modules.ini b/config/bspwm/bars/bar09/modules.ini
+index 9c753fc..ac5ddd3 100644
+--- a/config/bspwm/bars/bar09/modules.ini
++++ b/config/bspwm/bars/bar09/modules.ini
+@@ -22,43 +22,24 @@ label = "%time%%date%"
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-
+-mount-0 = /
+-
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = true
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = " "
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix = " "
+-
+-label-mounted = "%used% "
+-label-mounted-foreground = ${color.grey}
+-label-unmounted = %mountpoint%: not mounted
++format-prefix = " "
++label-foreground = ${color.grey}
++label = "%output% "
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-speed-unit = ""
+-
+-format-connected = <label-connected>
+-format-connected-prefix = "  "
+-label-connected = "%{A1:OpenApps --netmanager:}%netspeed%%{A}"
+-label-connected-foreground = ${color.grey}
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = "  "
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A}"
+-label-disconnected-foreground = ${color.red}
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++format-prefix = "  "
++label-foreground = ${color.grey}
++label = "%{A1:OpenApps --netmanager:}%output%%{A}"
+ 
+ ######################################################
+ 
+@@ -89,65 +70,28 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = false
+-
+-format = <ramp><label>
+-label = "%percentage%%"
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
+ label-padding = 3pt
+ label-foreground = ${color.grey}
+-
+-ramp-0 = 
+-ramp-1 = 
+-ramp-2 = 
+-ramp-font = 4
++format-prefix = " "
++format-prefix-font = 4
++label = "%output%"
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-label-charging = %percentage%%
+-label-charging-foreground = ${color.grey}
+-label-charging-padding = 3pt
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-label-discharging = %percentage%%
+-label-discharging-foreground = ${color.grey}
+-label-discharging-padding = 3pt
+-
+-format-full = <label-full>
+-format-full-prefix = 
+-format-full-prefix-font = 4
+-;;format-full-prefix-foreground = ${color.green}
+-label-full = %percentage%%
+-label-full-foreground = ${color.grey}
+-label-full-padding = 3pt
+-
+-ramp-capacity-0 = 
+-ramp-capacity-1 = 
+-ramp-capacity-2 = 
+-ramp-capacity-3 = 
+-ramp-capacity-4 = 
+-;;ramp-capacity-foreground = ${color.yellow}
+-ramp-capacity-font = 4
+-
+-animation-charging-0 = 
+-animation-charging-1 = 
+-animation-charging-2 = 
+-animation-charging-3 = 
+-animation-charging-4 = 
+-;;animation-charging-foreground = ${color.green}
+-animation-charging-font = 4
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++label-foreground = ${color.grey}
++label-padding = 3pt
++format-prefix = " "
++format-prefix-font = 4
++label = %output%
+ 
+ ######################################################
+ 
+@@ -229,7 +173,7 @@ click-left = OpenApps --checkupdates
+ 
+ [module/launcher]
+ type = custom/text
+-label = 󰣇
++label = 
+ label-font = 2
+ label-foreground = ${color.fg}
+ 
+diff --git a/config/bspwm/bars/bar10/modules.ini b/config/bspwm/bars/bar10/modules.ini
+index ea2d76f..0b59a24 100644
+--- a/config/bspwm/bars/bar10/modules.ini
++++ b/config/bspwm/bars/bar10/modules.ini
+@@ -20,50 +20,27 @@ label = "%time%%date%"
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-
+-mount-0 = /
+-
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = false
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = ""
+-format-mounted-prefix-padding = 3pt
+-format-mounted-prefix-foreground = ${color.orange}
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix = ""
+-format-unmounted-prefix-padding = 3pt
+-
+-label-mounted = "%used%"
+-label-unmounted = " %mountpoint%: not mounted"
++format-prefix = ""
++format-prefix-padding = 3pt
++format-prefix-foreground = ${color.orange}
++label = "%output%"
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-
+-format-connected = <label-connected>
+-format-connected-prefix = "祐"
+-format-connected-prefix-padding = 3pt
+-format-connected-foreground = ${color.green}
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = "禎"
+-format-disconnected-prefix-padding = 3pt
+-format-disconnected-foreground = ${color.red}
+-
+-speed-unit = ""
+-label-connected = "%{A1:OpenApps --netmanager:}%netspeed%%{A}"
+-label-connected-foreground = ${color.amber}
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A}"
+-label-disconnected-foreground = ${color.red}
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++format-prefix = "祐"
++format-prefix-padding = 3pt
++format-foreground = ${color.green}
++label-foreground = ${color.amber}
++label = "%{A1:OpenApps --netmanager:}%output%%{A}"
+ 
+ ######################################################
+ 
+@@ -91,58 +68,28 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = true
+-
+-format = <ramp><label>
+-label = %percentage%%
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
+ label-padding = 3pt
+-
+-ramp-0 = 
+-ramp-1 = 
+-ramp-foreground = ${color.yellow}
++format-prefix = " "
++format-prefix-foreground = ${color.yellow}
++label = %output%
++scroll-up = Brightness up
++scroll-down = Brightness down
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-format-charging-prefix-foreground = ${color.red}
+-label-charging = %percentage%%
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-label-discharging = %percentage%%
+-
+-format-full = <label-full>
+-format-full-prefix = 
+-format-full-prefix-padding = 3pt
+-format-full-prefix-foreground = ${color.green}
+-label-full = %percentage%%
+-
+-ramp-capacity-0 = 
+-ramp-capacity-1 = 
+-ramp-capacity-2 = 
+-ramp-capacity-3 = 
+-ramp-capacity-4 = 
+-ramp-capacity-padding = 3pt
+-ramp-capacity-foreground = ${color.blue}
+-
+-animation-charging-0 = 
+-animation-charging-1 = 
+-animation-charging-2 = 
+-animation-charging-3 = 
+-animation-charging-4 = 
+-animation-charging-padding = 3pt
+-animation-charging-foreground = ${color.green}
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++format-prefix = " "
++format-prefix-foreground = ${color.blue}
++format-prefix-padding = 3pt
++label = %output%
+ 
+ ######################################################
+ 
+@@ -232,7 +179,7 @@ click-left = OpenApps --checkupdates
+ [module/launcher]
+ type = custom/text
+ 
+-label = "󰣇"
++label = ""
+ label-foreground = ${color.blue-arch}
+ 
+ click-left = OpenApps --menu
+diff --git a/config/bspwm/bars/bar11/modules.ini b/config/bspwm/bars/bar11/modules.ini
+index d4621ec..825413c 100644
+--- a/config/bspwm/bars/bar11/modules.ini
++++ b/config/bspwm/bars/bar11/modules.ini
+@@ -19,102 +19,47 @@ label = "%time%%date%"
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-
+-mount-0 = /
+-interval = 300
+-fixed-values = true
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = 
+-format-mounted-prefix-padding-right = 3pt
+-label-mounted = %used%
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix = 
+-format-unmounted-prefix-padding-right = 3pt
+-label-unmounted = %mountpoint%: not mounted
++format = <label>
++type = custom/script
++exec = fbsd-status disk
++interval = 60
++format-prefix = 
++format-prefix-padding-right = 3pt
++label = %output%
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-
+-format-connected = <label-connected>
+-format-connected-prefix = 
+-format-connected-prefix-padding-right = 3pt
+-speed-unit = ""
+-label-connected = "%{A1:OpenApps --netmanager:}%netspeed%%{A}"
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = 
+-format-disconnected-prefix-padding-right = 3pt
+-
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A}"
+-label-disconnected-foreground = ${color.red}
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++format-prefix = 
++format-prefix-padding-right = 3pt
++label = "%{A1:OpenApps --netmanager:}%output%%{A}"
+ 
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = false
+-
+-format = <ramp><label>
+-label = "%percentage%%"
+-
+-ramp-0 = 
+-ramp-1 = 
+-ramp-2 = 
+-ramp-font = 2
+-ramp-padding-right = 3pt
+-ramp-foreground = ${color.yellow}
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-foreground = ${color.yellow}
++label = "%output%"
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-label-charging = "%percentage%% | "
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-label-discharging = "%percentage%% | "
+-
+-format-full = <label-full>
+-format-full-prefix = 
+-format-full-prefix-padding-right = 3pt
+-format-full-prefix-font = 2
+-label-full = "%percentage%% | "
+-
+-ramp-capacity-0 = 
+-ramp-capacity-1 = 
+-ramp-capacity-2 = 
+-ramp-capacity-3 = 
+-ramp-capacity-4 = 
+-ramp-capacity-padding-right = 3pt
+-ramp-capacity-font = 2
+-
+-animation-charging-0 = 
+-animation-charging-1 = 
+-animation-charging-2 = 
+-animation-charging-3 = 
+-animation-charging-4 = 
+-animation-charging-padding-right = 3pt
+-animation-charging-foreground = ${color.green}
+-animation-charging-font = 2
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++format-prefix = " "
++format-prefix-font = 2
++label = "%output% | "
+ 
+ ######################################################
+ 
+@@ -174,7 +119,7 @@ ws-icon-2 = 3;󰇧
+ ws-icon-3 = 4;󰍩
+ ws-icon-4 = 5;󰏖
+ ws-icon-5 = 6;󰊴
+-ws-icon-6 = 7;󰣇
++ws-icon-6 = 7;
+ ws-icon-7 = 8;󱃋
+ ws-icon-8 = 9;󱃅
+ 
+@@ -220,7 +165,7 @@ click-left = OpenApps --checkupdates
+ [module/launcher]
+ type = custom/text
+ 
+-label = 󰣇󰫿󰫰󰫵
++label = 󰫿󰫰󰫵
+ label-foreground = ${color.blue-arch}
+ label-font = 2
+ 
+diff --git a/config/bspwm/bars/bar12/modules.ini b/config/bspwm/bars/bar12/modules.ini
+index d092e5a..e683a80 100644
+--- a/config/bspwm/bars/bar12/modules.ini
++++ b/config/bspwm/bars/bar12/modules.ini
+@@ -36,57 +36,31 @@ label = "%time%%date%"
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-
+-mount-0 = /
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = true
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = " "
+-format-mounted-prefix-font = 2
+-format-mounted-prefix-background = ${color.bg}
+-format-mounted-prefix-foreground = ${color.yellow}
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix-font = 2
+-format-unmounted-prefix = " "
+-
+-label-mounted = %used%
+-label-mounted-background = ${color.bg}
+-
+-label-unmounted = %mountpoint%: not mounted
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-background = ${color.bg}
++format-prefix-foreground = ${color.yellow}
++label-background = ${color.bg}
++label = %output%
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-
+-format-connected = <label-connected>
+-format-connected-prefix = " "
+-format-connected-prefix-font = 2
+-format-connected-background = ${color.bg}
+-format-connected-foreground = ${color.green}
+-
+-speed-unit = ""
+-label-connected = "%{A1:OpenApps --netmanager:}%netspeed%%{A}"
+-label-connected-background = ${color.bg}
+-label-connected-foreground = ${color.amber}
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = " "
+-format-disconnected-prefix-font = 2
+-format-disconnected-prefix-background = ${color.bg}
+-format-disconnected-foreground = ${color.red}
+-
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A}"
+-label-disconnected-background = ${color.bg}
+-label-disconnected-foreground = ${color.red}
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++format-prefix = " "
++format-prefix-font = 2
++format-background = ${color.bg}
++format-foreground = ${color.green}
++label-background = ${color.bg}
++label-foreground = ${color.amber}
++label = "%{A1:OpenApps --netmanager:}%output%%{A}"
+ 
+ ######################################################
+ 
+@@ -121,67 +95,30 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = false
+-
+-format = <ramp><label>
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
+ format-background = ${color.bg}
+-label = " %percentage%%"
+-
+-ramp-0 = 
+-ramp-1 = 
+-ramp-2 = 
+-ramp-font = 2
+-ramp-foreground = ${color.yellow}
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-foreground = ${color.yellow}
++label = " %output%"
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-label-charging-background = ${color.bg}
+-label-charging = " %percentage%%"
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-format-discharging-background = ${color.bg}
+-label-discharging = " %percentage%%"
+-label-discharging-background = ${color.bg}
+-
+-
+-format-full = <label-full>
+-format-full-prefix = " "
+-format-full-prefix-font = 2
+-format-full-prefix-background = ${color.bg}
+-format-full-prefix-foreground = ${color.green}
+-label-full-background = ${color.bg}
+-label-full = "%percentage%%"
+-
+-ramp-capacity-0 = 
+-ramp-capacity-1 = 
+-ramp-capacity-2 = 
+-ramp-capacity-3 = 
+-ramp-capacity-4 = 
+-ramp-capacity-background = ${color.bg}
+-ramp-capacity-foreground = ${color.yellow}
+-ramp-capacity-font = 2
+-
+-animation-charging-0 = 
+-animation-charging-1 = 
+-animation-charging-2 = 
+-animation-charging-3 = 
+-animation-charging-4 = 
+-animation-charging-background = ${color.bg}
+-animation-charging-foreground = ${color.green}
+-animation-charging-font = 2
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++format-background = ${color.bg}
++label-background = ${color.bg}
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-foreground = ${color.yellow}
++format-prefix-background = ${color.bg}
++label = " %output%"
+ 
+ ######################################################
+ [module/weather]
+@@ -266,7 +203,7 @@ click-left = OpenApps --checkupdates
+ [module/launcher]
+ type = custom/text
+ 
+-label = "󰣇"
++label = ""
+ label-background = ${color.bg}
+ label-foreground = ${color.fg}
+ label-font = 4
+diff --git a/config/bspwm/bars/bar13/modules.ini b/config/bspwm/bars/bar13/modules.ini
+index c9cc274..ae0e5a8 100644
+--- a/config/bspwm/bars/bar13/modules.ini
++++ b/config/bspwm/bars/bar13/modules.ini
+@@ -85,49 +85,26 @@ label = " %time%%date% "
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-
+-mount-0 = /
+-
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = true
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = " DISK: "
+-format-mounted-prefix-background = ${color.bg}
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix = " DISK: "
+-
+-label-mounted = "%used% "
+-label-mounted-background = ${color.bg}
+-
+-label-unmounted = %mountpoint%: not mounted
++format-prefix = " DISK: "
++format-prefix-background = ${color.bg}
++label-background = ${color.bg}
++label = "%output% "
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-
+-format-connected = <label-connected>
+-format-connected-prefix = " NET: "
+-format-connected-background = ${color.pill}
+-
+-speed-unit = ""
+-label-connected = "%{A1:OpenApps --netmanager:}%netspeed%%{A} "
+-label-connected-background = ${color.pill}
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = " NET: "
+-format-disconnected-background = ${color.pill}
+-
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A} "
+-label-disconnected-foreground = ${color.red}
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++format-prefix = " NET: "
++format-background = ${color.pill}
++label-background = ${color.pill}
++label = "%{A1:OpenApps --netmanager:}%output%%{A} "
+ 
+ ######################################################
+ 
+@@ -157,57 +134,25 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-use-actual-brightness = true
+-
+-enable-scroll = false
+-
+ format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
+ format-background = ${color.bg}
+ format-prefix = "  "
+-label = "%percentage%% "
++label = "%output% "
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-format-charging-background = ${color.bg}
+-label-charging = "%percentage%%"
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-format-discharging-background = ${color.bg}
+-label-discharging = "%percentage%%"
+-
+-format-full = <label-full>
+-format-full-background = ${color.bg}
+-format-full-prefix = " "
+-format-full-prefix-background = ${color.bg}
+-format-full-prefix-font = 2
+-format-full-prefix-foreground = ${color.green}
+-label-full = "%percentage%%"
+-
+-ramp-capacity-0 = "  "
+-ramp-capacity-1 = "  "
+-ramp-capacity-2 = "  "
+-ramp-capacity-3 = "  "
+-ramp-capacity-4 = "  "
+-ramp-capacity-font = 2
+-
+-animation-charging-0 = "  "
+-animation-charging-1 = "  "
+-animation-charging-2 = "  "
+-animation-charging-3 = "  "
+-animation-charging-4 = "  "
+-animation-charging-font = 2
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++format-background = ${color.bg}
++format-prefix = "   "
++format-prefix-font = 2
++label = "%output%"
+ 
+ ######################################################
+ 
+@@ -321,7 +266,7 @@ label-empty-background = ${color.pill}
+ 
+ [module/launcher]
+ type = custom/text
+-label = " 󰣇 "
++label = "  "
+ label-font = 3
+ label-foreground = ${color.fg}
+ label-background = ${color.bg}
+diff --git a/config/bspwm/bars/bar14/modules.ini b/config/bspwm/bars/bar14/modules.ini
+index d39a268..9750a66 100644
+--- a/config/bspwm/bars/bar14/modules.ini
++++ b/config/bspwm/bars/bar14/modules.ini
+@@ -20,50 +20,27 @@ label = "%time%%date%"
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-
+-mount-0 = /
+-
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = false
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = ""
+-format-mounted-prefix-padding = 3pt
+-format-mounted-prefix-foreground = ${color.purple}
+-label-mounted = "%used%"
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix = ""
+-format-unmounted-prefix-padding = 3pt
+-label-unmounted = %mountpoint%: not mounted
++format-prefix = ""
++format-prefix-padding = 3pt
++format-prefix-foreground = ${color.purple}
++label = "%output%"
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-
+-format-connected = <label-connected>
+-format-connected-prefix = ""
+-format-connected-prefix-padding = 3pt
+-format-connected-foreground = ${color.green}
+-
+-speed-unit = ""
+-label-connected = "%{A1:OpenApps --netmanager:}%netspeed%%{A}"
+-label-connected-foreground = ${color.amber}
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = ""
+-format-disconnected-prefix-padding = 3pt
+-format-disconnected-foreground = ${color.red}
+-
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A}"
+-label-disconnected-foreground = ${color.red}
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++format-prefix = ""
++format-prefix-padding = 3pt
++format-foreground = ${color.green}
++label-foreground = ${color.amber}
++label = "%{A1:OpenApps --netmanager:}%output%%{A}"
+ 
+ ######################################################
+ 
+@@ -92,66 +69,29 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = true
+-format = <ramp><label>
+-label = %percentage%%
+-
+-ramp-0 = 
+-ramp-1 = 
+-ramp-2 = 
+-ramp-3 = 
+-ramp-4 = 
+-ramp-padding = 3pt
+-ramp-foreground = ${color.amber}
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
++format-prefix = " "
++format-prefix-foreground = ${color.amber}
++format-prefix-padding = 3pt
++label = %output%
++scroll-up = Brightness up
++scroll-down = Brightness down
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-format-charging-background = ${color.bg}
+-label-charging = %percentage%%
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-format-discharging-background = ${color.bg}
+-label-discharging = %percentage%%
+-
+-format-full = <label-full>
+-format-full-background = ${color.bg}
+-format-full-prefix = 
+-format-full-prefix-padding-right = 3pt
+-format-full-prefix-background = ${color.bg}
+-format-full-prefix-font = 2
+-format-full-prefix-foreground = ${color.green}
+-label-full = %percentage%%
+-
+-ramp-capacity-0 = 
+-ramp-capacity-1 = 
+-ramp-capacity-2 = 
+-ramp-capacity-3 = 
+-ramp-capacity-4 = 
+-ramp-capacity-foreground = ${color.green}
+-ramp-capacity-font = 2
+-ramp-capacity-padding-right = 3pt
+-
+-animation-charging-0 = 
+-animation-charging-1 = 
+-animation-charging-2 = 
+-animation-charging-3 = 
+-animation-charging-4 = 
+-animation-charging-foreground = ${color.green}
+-animation-charging-padding-right = 3pt
+-animation-charging-font = 2
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++format-background = ${color.bg}
++format-prefix = " "
++format-prefix-font = 2
++format-prefix-foreground = ${color.green}
++label = %output%
+ 
+ ######################################################
+ 
+@@ -203,7 +143,7 @@ click-left = OpenApps --checkupdates
+ [module/launcher]
+ type = custom/text
+ 
+-label = "󰣇"
++label = ""
+ label-foreground = ${color.blue}
+ 
+ click-left = OpenApps --menu
+diff --git a/config/bspwm/bars/bar15/modules.ini b/config/bspwm/bars/bar15/modules.ini
+index b6e39ac..1af706c 100644
+--- a/config/bspwm/bars/bar15/modules.ini
++++ b/config/bspwm/bars/bar15/modules.ini
+@@ -22,48 +22,26 @@ format-underline = ${color.indigo}
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-
+-mount-0 = /
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = false
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = 
+-format-mounted-prefix-padding-right = 3pt
+-format-mounted-underline = ${color.red}
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix = 
+-format-unmounted-prefix-padding-right = 3pt
+-format-unmounted-underline = ${color.red}
+-
+-label-mounted = %used%
+-label-unmounted = %mountpoint%: not mounted
++format-prefix = 
++format-prefix-padding-right = 3pt
++format-underline = ${color.red}
++label = %output%
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-speed-unit = ""
+-
+-format-connected = <label-connected>
+-format-connected-prefix = 
+-format-connected-prefix-padding-right = 3pt
+-label-connected = "%{A1:OpenApps --netmanager:}%netspeed%%{A}"
+-format-connected-underline = ${color.orange}
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = 
+-format-disconnected-prefix-padding-right = 3pt
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A}"
+-label-disconnected-foreground = ${color.red}
+-format-disconnected-underline = ${color.orange}
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++format-prefix = 
++format-prefix-padding-right = 3pt
++format-underline = ${color.orange}
++label = "%{A1:OpenApps --netmanager:}%output%%{A}"
+ 
+ ######################################################
+ 
+@@ -90,62 +68,26 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = false
+-
+-format = <ramp><label>
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
+ format-underline = ${color.yellow}
+-label = %percentage%%
+-
+-ramp-0 = 
+-ramp-1 = 
+-ramp-2 = 
+-ramp-font = 3
+-ramp-padding-right = 3pt
++format-prefix = " "
++format-prefix-font = 3
++label = %output%
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-format-charging-underline = ${color.indigo}
+-label-charging = %percentage%%
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-format-discharging-underline = ${color.indigo}
+-label-discharging = %percentage%%
+-
+-format-full = <label-full>
+-format-full-underline = ${color.indigo}
+-format-full-prefix = 
+-format-full-prefix-font = 3
+-format-full-prefix-padding-right = 3pt
+-label-full = %percentage%%
+-
+-ramp-capacity-0 = 
+-ramp-capacity-1 = 
+-ramp-capacity-2 = 
+-ramp-capacity-3 = 
+-ramp-capacity-4 = 
+-ramp-capacity-font = 3
+-ramp-capacity-padding-right = 3pt
+-
+-animation-charging-0 = 
+-animation-charging-1 = 
+-animation-charging-2 = 
+-animation-charging-3 = 
+-animation-charging-4 = 
+-animation-charging-font = 3
+-animation-charging-padding-right = 3pt
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++format-underline = ${color.indigo}
++format-prefix = " "
++format-prefix-font = 3
++label = %output%
+ 
+ ######################################################
+ 
+@@ -223,7 +165,7 @@ click-left = OpenApps --checkupdates
+ [module/launcher]
+ type = custom/text
+ 
+-label = 󰣇
++label = 
+ label-font = 4
+ label-foreground = ${color.fg}
+ 
+diff --git a/config/bspwm/bars/bar16/modules.ini b/config/bspwm/bars/bar16/modules.ini
+index 71cceec..8b75d22 100644
+--- a/config/bspwm/bars/bar16/modules.ini
++++ b/config/bspwm/bars/bar16/modules.ini
+@@ -20,53 +20,28 @@ label = "%time%%date%"
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-
+-mount-0 = /
+-
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = true
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix-font = 2
+-format-mounted-prefix = "󰄦"
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix-font = 2
+-format-unmounted-prefix = "󰄦"
+-
+-label-mounted = "%used% "
+-label-mounted-padding-left = 8pt
+-label-mounted-foreground = ${color.green}
+-
+-label-unmounted = %mountpoint%: not mounted
+-label-unmounted-padding-left = 8pt
+-label-unmounted-foreground = ${color.green}
++format-prefix-font = 2
++format-prefix = "󰄦"
++label-padding-left = 8pt
++label-foreground = ${color.green}
++label = "%output% "
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-speed-unit = ""
+-
+-format-connected = <label-connected>
+-format-connected-prefix = "󰖩"
+-format-connected-prefix-font = 2
+-label-connected = "%{A1:OpenApps --netmanager:}%netspeed%%{A}  "
+-label-connected-padding-left = 8pt
+-label-connected-foreground = ${color.green}
+-
+-format-disconnected = <label-disconnected>
+-format-disconnected-prefix = "󰖪"
+-format-disconnected-prefix-font = 2
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A}  "
+-label-disconnected-padding-left = 8pt
+-label-disconnected-foreground = ${color.green}
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++format-prefix = "󰖩"
++format-prefix-font = 2
++label-padding-left = 8pt
++label-foreground = ${color.green}
++label = "%{A1:OpenApps --netmanager:}%output%%{A}  "
+ 
+ ######################################################
+ 
+@@ -96,65 +71,28 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = false
+-
+-format = <ramp><label>
+-label = "%percentage%%"
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
+ label-padding = 8pt
+ label-foreground = ${color.green}
+-
+-ramp-0 = 
+-ramp-1 = 
+-ramp-2 = 
+-ramp-font = 2
++format-prefix = " "
++format-prefix-font = 2
++label = "%output%"
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-label-charging = %percentage%%
+-label-charging-foreground = ${color.green}
+-label-charging-padding = 8pt
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-label-discharging = %percentage%%
+-label-discharging-foreground = ${color.green}
+-label-discharging-padding = 8pt
+-
+-format-full = <label-full>
+-format-full-prefix = 
+-format-full-prefix-font = 2
+-;;format-full-prefix-foreground = ${color.green}
+-label-full = %percentage%%
+-label-full-foreground = ${color.green}
+-label-full-padding = 8pt
+-
+-ramp-capacity-0 = 
+-ramp-capacity-1 = 
+-ramp-capacity-2 = 
+-ramp-capacity-3 = 
+-ramp-capacity-4 = 
+-;;ramp-capacity-foreground = ${color.yellow}
+-ramp-capacity-font = 2
+-
+-animation-charging-0 = 
+-animation-charging-1 = 
+-animation-charging-2 = 
+-animation-charging-3 = 
+-animation-charging-4 = 
+-;;animation-charging-foreground = ${color.green}
+-animation-charging-font = 2
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++label-foreground = ${color.green}
++label-padding = 8pt
++format-prefix = " "
++format-prefix-font = 2
++label = %output%
+ 
+ ######################################################
+ 
+@@ -236,7 +174,7 @@ click-left = OpenApps --checkupdates
+ 
+ [module/launcher]
+ type = custom/text
+-label = 󰣇
++label = 
+ label-font = 3
+ label-foreground = ${color.red}
+ 
+diff --git a/config/bspwm/bars/bar17/modules.ini b/config/bspwm/bars/bar17/modules.ini
+index e8711ea..ea7ffa5 100644
+--- a/config/bspwm/bars/bar17/modules.ini
++++ b/config/bspwm/bars/bar17/modules.ini
+@@ -24,46 +24,25 @@ label-font = 1
+ ######################################################
+ 
+ [module/filesystem]
+-type = internal/fs
+-
+-mount-0 = /
++format = <label>
++type = custom/script
++exec = fbsd-status disk
+ interval = 60
+-fixed-values = true
+-
+-format-mounted = <label-mounted>
+-format-mounted-prefix = " "
+-format-mounted-prefix-foreground = ${color.blue}
+-format-mounted-prefix-font = 4
+-
+-format-unmounted = <label-unmounted>
+-format-unmounted-prefix-font = 4
+-format-unmounted-prefix = " "
+-format-unmounted-prefix-foreground = ${color.blue}
+-
+-label-mounted = "%used%"
+-label-unmounted = "%mountpoint%: not mounted"
++format-prefix = " "
++format-prefix-foreground = ${color.blue}
++format-prefix-font = 4
++label = "%output%"
+ 
+ ######################################################
+ 
+ [module/network]
+-type = internal/network
+-interface = ${system.sys_network_interface}
+-
+-interval = 3.0
+-accumulate-stats = true
+-unknown-as-up = true
+-
+-format-connected = <label-connected>
+-
+-speed-unit = ""
+-label-connected = "%{A1:OpenApps --netmanager:}%{A}"
+-label-connected-font = 4
+-label-connected-foreground = ${color.blue}
+-
+-format-disconnected = <label-disconnected>
+-
+-label-disconnected = "%{A1:OpenApps --netmanager:}Offline%{A}"
+-label-disconnected-foreground = ${color.red}
++format = <label>
++type = custom/script
++exec = fbsd-status net
++interval = 3
++label-font = 4
++label-foreground = ${color.blue}
++label = "%{A1:OpenApps --netmanager:}%{A}"
+ 
+ ######################################################
+ 
+@@ -108,62 +87,28 @@ click-right = OpenApps --soundcontrol
+ ######################################################
+ 
+ [module/brightness]
+-type = internal/backlight
+-card = ${system.sys_graphics_card}
+-
+-enable-scroll = false
+-
+-format = <ramp><label>
+-label = %percentage%%
++format = <label>
++type = custom/script
++exec = fbsd-status bright
++interval = 2
+ label-padding-left = 3pt
+-
+-ramp-0 = 
+-ramp-1 = 
+-ramp-2 = 
+-ramp-font = 4
+-ramp-foreground = ${color.yellow}
++format-prefix = " "
++format-prefix-font = 4
++format-prefix-foreground = ${color.yellow}
++label = %output%
+ 
+ ######################################################
+ 
+ [module/battery]
+-type = internal/battery
+-full-at = 99
+-battery = ${system.sys_battery}
+-adapter = ${system.sys_adapter}
+-poll-interval = 2
+-time-format = %H:%M
+-
+-format-charging = <animation-charging><label-charging>
+-label-charging = %percentage%%
+-label-charging-padding-left = 3pt
+-
+-format-discharging = <ramp-capacity><label-discharging>
+-label-discharging = %percentage%%
+-label-discharging-padding-left = 3pt
+-
+-format-full = <label-full>
+-format-full-prefix = 
+-format-full-prefix-font = 4
+-format-full-prefix-foreground = ${color.cyan}
+-label-full = %percentage%%
+-label-full-padding-left = 3pt
+-
+-ramp-capacity-0 = 
+-ramp-capacity-1 = 
+-ramp-capacity-2 = 
+-ramp-capacity-3 = 
+-ramp-capacity-4 = 
+-ramp-capacity-foreground = ${color.blue}
+-ramp-capacity-font = 4
+-
+-animation-charging-0 = 
+-animation-charging-1 = 
+-animation-charging-2 = 
+-animation-charging-3 = 
+-animation-charging-4 = 
+-animation-charging-foreground = ${color.blue}
+-animation-charging-font = 4
+-animation-charging-framerate = 700
++format = <label>
++type = custom/script
++exec = fbsd-status battery
++interval = 10
++label-padding-left = 3pt
++format-prefix = " "
++format-prefix-font = 4
++format-prefix-foreground = ${color.blue}
++label = %output%
+ 
+ ######################################################
+ 
+@@ -253,7 +198,7 @@ click-left = OpenApps --checkupdates
+ [module/launcher]
+ type = custom/text
+ 
+-label = "󰣇"
++label = ""
+ label-foreground = ${color.blue-arch}
+ label-font = 3
+ label-padding-left = 10px
+diff --git a/config/bspwm/bars/bar18/eww.yuck b/config/bspwm/bars/bar18/eww.yuck
+index c454370..88c3831 100644
+--- a/config/bspwm/bars/bar18/eww.yuck
++++ b/config/bspwm/bars/bar18/eww.yuck
+@@ -185,7 +185,7 @@
+ 	(button :style "background-image: url('images/sys-sleep.png');"
+ 			:class "button-bspres"
+ 			:tooltip "Suspend computer"
+-			:onclick "systemctl suspend")
++			:onclick "power suspend")
+ 
+ 	(button	:style "background-image: url('images/sys-reboot.png');"
+ 			:class "button-reb"
+diff --git a/config/bspwm/bars/bar18/scripts/Network b/config/bspwm/bars/bar18/scripts/Network
+index 55036ba..dec109a 100755
+--- a/config/bspwm/bars/bar18/scripts/Network
++++ b/config/bspwm/bars/bar18/scripts/Network
+@@ -10,25 +10,14 @@
+ # =============================================================
+ 
+ is_online() {
+-    ping -c 1 -W 1 archlinux.org >/dev/null 2>&1
++    ping -c 1 -t 2 freebsd.org >/dev/null 2>&1
+ }
+ 
+-iface=$(ip route show default 2>/dev/null | awk '{print $5; exit}')
+-
+ ICON="images/no-wifi.png"
+ STATUS="Offline"
+-
+ if is_online; then
+     ICON="images/wifi.png"
+-
+-    case "$iface" in
+-        e*) STATUS="$iface" ;;  # ethernet
+-        *)
+-            if command -v nmcli >/dev/null 2>&1; then
+-                STATUS=$(nmcli -t -f active,ssid dev wifi show | sed -n '1{s/SSID: //p}')
+-            fi
+-            ;;
+-    esac
++    STATUS=$("$HOME"/.config/bspwm/bin/fbsd-status netname)
+ fi
+ 
+ case "$1" in
+diff --git a/config/bspwm/bars/bar18/scripts/battery b/config/bspwm/bars/bar18/scripts/battery
+index 1748be2..ab9ec1b 100755
+--- a/config/bspwm/bars/bar18/scripts/battery
++++ b/config/bspwm/bars/bar18/scripts/battery
+@@ -1,34 +1,27 @@
+ #!/bin/sh
+ 
+-bat=/sys/class/power_supply/BAT0
+-
++life=$(sysctl -n hw.acpi.battery.life 2>/dev/null)
++[ "${life:--1}" -ge 0 ] || life=""
+ battery_status() {
+-    [ -d "$bat" ] && printf 'true' || printf 'false'
++    [ -n "$life" ] && printf 'true' || printf 'false'
+ }
+-
+ icon() {
+-    [ -d "$bat" ] || { printf 'images/battery_empty.png'; return; }
+-
+-    if [ "$(cat "$bat/status" 2>/dev/null)" = "Charging" ]; then
++    [ -n "$life" ] || { printf 'images/battery_empty.png'; return; }
++    if [ "$(sysctl -n hw.acpi.acline 2>/dev/null)" = 1 ]; then
+         printf 'images/battery_charging.png'
+         return
+     fi
+-
+-    per=$(cat "$bat/capacity" 2>/dev/null)
+-    per=${per:-0}
+-
+-    if   [ "$per" -gt 90 ]; then printf 'images/battery_100.png'
+-    elif [ "$per" -gt 80 ]; then printf 'images/battery_90.png'
+-    elif [ "$per" -gt 70 ]; then printf 'images/battery_70.png'
+-    elif [ "$per" -gt 50 ]; then printf 'images/battery_50.png'
+-    elif [ "$per" -gt 30 ]; then printf 'images/battery_30.png'
+-    elif [ "$per" -gt 10 ]; then printf 'images/battery_20.png'
++    if   [ "$life" -gt 90 ]; then printf 'images/battery_100.png'
++    elif [ "$life" -gt 80 ]; then printf 'images/battery_90.png'
++    elif [ "$life" -gt 70 ]; then printf 'images/battery_70.png'
++    elif [ "$life" -gt 50 ]; then printf 'images/battery_50.png'
++    elif [ "$life" -gt 30 ]; then printf 'images/battery_30.png'
++    elif [ "$life" -gt 10 ]; then printf 'images/battery_20.png'
+     else printf 'images/battery_empty.png'
+     fi
+ }
+-
+ percent() {
+-    cat "$bat/capacity" 2>/dev/null || printf '0'
++    printf '%s' "${life:-0}"
+ }
+ 
+ case "$1" in
+diff --git a/config/bspwm/bin/AndroidMount b/config/bspwm/bin/AndroidMount
+index 66ba5c6..83ad636 100755
+--- a/config/bspwm/bin/AndroidMount
++++ b/config/bspwm/bin/AndroidMount
+@@ -36,7 +36,7 @@ mount_device() {
+ 
+ unmount_device() {
+ 	MOUNT_POINT=$1
+-	if fusermount -u "$MOUNT_POINT"; then
++	if umount "$MOUNT_POINT"; then
+ 		dunstify -i phone -a Android "Android Unmount" "Android device unmounted from $MOUNT_POINT"
+ 		rmdir "$MOUNT_POINT"
+ 	else
+diff --git a/config/bspwm/bin/Brightness b/config/bspwm/bin/Brightness
+index 92d7144..348d2ed 100755
+--- a/config/bspwm/bin/Brightness
++++ b/config/bspwm/bin/Brightness
+@@ -1,67 +1,13 @@
+ #!/bin/sh
+-# =============================================================
+-# Author:  gh0stzk
+-# Repo:    https://github.com/gh0stzk/dotfiles
+-# Date:    03.02.2025 14:22:32
+-#
+-# Brightness - Hardware brightness control
+-# Features:
+-#   ✔ Brightness adjustments in 5% increments
+-#   ✔ Configurable minimum of 2% brightness
+-#   ✔ OSD notifications with graphical progress bar
+-#
+-# Dependencies:
+-#   → brightnessctl
+-#   → dunst
+-#
+-# Copyright (C) 2021-2026 gh0stzk <z0mbi3.zk@protonmail.com>
+-# Licensed under GPL-3.0 license
+-# =============================================================
+-
+-DIR="$HOME/.config/bspwm/config/assets"
+-BRIGHTNESS_STEPS=5
+-MIN_BRIGHTNESS=2
+-
+-extract_pct() {
+-    awk -F '[()%]' '/Current brightness:/ {print $2}'
+-}
+-
+-get_brightness() {
+-    brightnessctl i | extract_pct
+-}
+-
+-send_notification() {
+-    brightness="$1"
+-    icon="$DIR/brightness.svg"
+-
+-    # The graphical bar comes from the int:value hint, dunst draws it itself.
+-    dunstify "Brightness $brightness%" -i "$icon" -r 5555 -h int:value:"$brightness"
+-}
+-
+-adjust_brightness() {
+-    current="$(get_brightness)"
+-
+-    case "$1" in
+-        up)
+-            if [ "$current" -eq "$MIN_BRIGHTNESS" ]; then
+-                new="$(brightnessctl set "${BRIGHTNESS_STEPS}%" | extract_pct)"
+-            else
+-                new="$(brightnessctl set "${BRIGHTNESS_STEPS}%+" | extract_pct)"
+-            fi
+-            ;;
+-        down)
+-            threshold=$((MIN_BRIGHTNESS + BRIGHTNESS_STEPS))
+-            if [ "$current" -le "$threshold" ]; then
+-                new="$(brightnessctl set "${MIN_BRIGHTNESS}%" | extract_pct)"
+-            else
+-                new="$(brightnessctl set "${BRIGHTNESS_STEPS}%-" | extract_pct)"
+-            fi
+-            ;;
+-    esac
+-
+-    send_notification "$new"
+-}
+-
++# Brillo con backlight(8) de FreeBSD (grupo video)
++icon="$HOME/.config/bspwm/config/assets/brightness.svg"
++cur=$(backlight -q) || { dunstify "Brillo" "No hay dispositivo en /dev/backlight"; exit 1; }
+ case "$1" in
+-    up|down) adjust_brightness "$1" ;;
++    up)   new=$((cur + 5)) ;;
++    down) new=$((cur - 5)) ;;
++    *) exit 0 ;;
+ esac
++[ "$new" -gt 100 ] && new=100
++[ "$new" -lt 2 ] && new=2
++backlight "$new"
++dunstify "Brightness $new%" -i "$icon" -r 5555 -h int:value:"$new"
+diff --git a/config/bspwm/bin/NetManagerDM b/config/bspwm/bin/NetManagerDM
+index c8fb250..0fe7eed 100755
+--- a/config/bspwm/bin/NetManagerDM
++++ b/config/bspwm/bin/NetManagerDM
+@@ -1,1498 +1,45 @@
+-#!/usr/bin/env python3
+-# encoding:utf8
+-"""NetworkManager command line dmenu script.
+-
+-To add new connections or enable/disable networking requires policykit
+-permissions setup per:
+-https://wiki.archlinux.org/index.php/NetworkManager#Set_up_PolicyKit_permissions
+-
+-OR running the script as root
+-
+-Add dmenu options and default terminal if desired to
+-~/.config/networkmanager-dmenu/config.ini
+-
+-To specify a custom config file location, use:
+---config /path/to/config.ini          (command line argument)
+-OR
+-NM_DMENU_CONFIG=/path/to/config.ini   (environment variable)
+-
+-The command line argument takes precedence over the environment variable.
+-"""
+-
+-from os.path import basename, expanduser, isfile
+-from shutil import which
+-from time import sleep
+-import argparse
+-import configparser
+-import locale
+-import os
+-import pathlib
+-import shlex
+-import struct
+-import subprocess
+-import sys
+-import uuid
+-
+-import gi
+-
+-gi.require_version("NM", "1.0")
+-from gi.repository import GLib, NM  # noqa pylint: disable=wrong-import-position
+-
+-ENV = os.environ.copy()
+-ENC = locale.getpreferredencoding()
+-
+-
+-class SafeConfigParser(configparser.ConfigParser):
+-    """Safely handle interpolation errors."""
+-
+-    def get(self, section, option, *args, **kwargs):
+-        try:
+-            return super().get(section, option, *args, **kwargs)
+-        except configparser.InterpolationError:
+-            print(
+-                f"Warning: Interpolation error in [{section}] {option}. "
+-                f"Use %% instead of % for literal percent signs.",
+-                file=sys.stderr,
+-            )
+-            # Get the raw value without interpolation
+-            return super().get(section, option, raw=True, *args, **kwargs)
+-
+-
+-CONF = SafeConfigParser()
+-
+-# Default config paths
+-default_config_dir = expanduser("~/.config/bspwm/config")
+-default_config_path = os.path.join(default_config_dir, "NetManagerDM.ini")
+-
+-
+-def generate_default_config(launcher="dmenu", terminal="xterm"):
+-    """Generate a minimal default config with the given launcher and terminal.
+-
+-    Args:
+-        launcher: The launcher program to use (dmenu, rofi, etc.)
+-        terminal: The terminal program to use
+-
+-    Returns:
+-        str: Complete config file content
+-    """
+-    return f"""[dmenu]
+-dmenu_command = {launcher}
+-active_chars = ==
+-highlight = True
+-highlight_fg =
+-highlight_bg =
+-highlight_bold = True
+-compact = False
+-pinentry =
+-wifi_icons = 󰤯󰤟󰤢󰤥󰤨
+-format = {{name:<{{max_len_name}}s}}  {{sec:<{{max_len_sec}}s}} {{icon:>4}}
+-list_saved = False
+-prompt = Networks
+-
+-[dmenu_passphrase]
+-obscure = False
+-obscure_color = #222222
+-
+-[pinentry]
+-description = Get network password
+-prompt = Password:
+-
+-[editor]
+-terminal = {terminal}
+-gui_if_available = True
+-gui = nm-connection-editor
+-
+-[nmdm]
+-rescan_delay = 5
+-"""
+-
+-
+-def is_installed(cmd):
+-    """Check if a utility is installed"""
+-    return which(cmd) is not None
+-
+-
+-# List of supported launchers
+-SUPPORTED_LAUNCHERS = [
+-    "bemenu",
+-    "dmenu",
+-    "fuzzel",
+-    "rofi",
+-    "tofi",
+-    "walker",
+-    "wmenu",
+-    "wofi",
+-    "yofi",
+-]
+-# List of common terminals
+-COMMON_TERMINALS = [
+-    "alacritty",
+-    "foot",
+-    "footclient",
+-    "gnome-terminal",
+-    "kitty",
+-    "konsole",
+-    "terminator",
+-    "urxvt",
+-    "xfce4-terminal",
+-    "xterm",
+-    "st",
+-]
+-
+-
+-def detect_installed_launchers():
+-    """Detect which supported launchers are installed on the system"""
+-    return [
+-        launcher for launcher in SUPPORTED_LAUNCHERS if is_installed(launcher)
+-    ]
+-
+-
+-def detect_installed_terminals():
+-    """Detect which common terminals are installed on the system"""
+-    return [terminal for terminal in COMMON_TERMINALS if is_installed(terminal)]
+-
+-
+-def prompt_command_line(prompt, options):
+-    """Prompt the user for a selection via command line"""
+-    print(f"\n{prompt}")
+-    for i, option in enumerate(options, 1):
+-        print(f"{i}. {option}")
+-
+-    while True:
+-        try:
+-            choice = input("Enter your choice (number): ")
+-            idx = int(choice) - 1
+-            if 0 <= idx < len(options):
+-                return options[idx]
+-            print("Invalid selection. Please try again.")
+-        except ValueError:
+-            print("Please enter a number.")
+-
+-
+-def setup_initial_config():
+-    """Interactive setup to create initial config with user preferences
+-
+-    Returns:
+-        bool: True if configuration was successfully created, False otherwise
+-    """
+-    print("\nWelcome to networkmanager-dmenu!")
+-    print("Setting up initial configuration...")
+-
+-    # Create config directory if it doesn't exist
+-    if not os.path.exists(default_config_dir):
+-        try:
+-            os.makedirs(default_config_dir)
+-        except OSError as e:
+-            print(f"Error creating config directory: {e}", file=sys.stderr)
+-            return False
+-
+-    # Detect installed launchers
+-    installed_launchers = detect_installed_launchers()
+-    if not installed_launchers:
+-        print("No supported launchers (dmenu, rofi, etc.) found.")
+-        print("Please install one of the supported launchers and try again.")
+-        return False
+-
+-    # Prompt user to choose launcher
+-    chosen_launcher = None
+-    if len(installed_launchers) == 1:
+-        chosen_launcher = installed_launchers[0]
+-        print(f"Found launcher: {chosen_launcher}")
+-    else:
+-        print("Multiple launchers detected.")
+-        chosen_launcher = prompt_command_line(
+-            "Which launcher would you like to use?", installed_launchers
+-        )
+-
+-    # Detect installed terminals
+-    installed_terminals = detect_installed_terminals()
+-    chosen_terminal = None
+-
+-    if not installed_terminals:
+-        print("No common terminals detected.")
+-        custom_terminal = input("Enter the name of your terminal: ")
+-        if custom_terminal.strip():
+-            chosen_terminal = custom_terminal.strip()
+-    elif len(installed_terminals) == 1:
+-        chosen_terminal = installed_terminals[0]
+-        print(f"Found terminal: {chosen_terminal}")
+-    else:
+-        print("Multiple terminals detected.")
+-        chosen_terminal = prompt_command_line(
+-            "Which terminal would you like to use?", installed_terminals
+-        )
+-
+-    # Create config file with user's preferences
+-    try:
+-        # Generate minimal config with chosen launcher and terminal
+-        config_content = generate_default_config(
+-            launcher=chosen_launcher,
+-            terminal=chosen_terminal or "xterm",  # Use xterm as fallback
+-        )
+-
+-        # Write the config
+-        with open(default_config_path, "w") as dst:
+-            dst.write(config_content)
+-
+-        print(f"\nConfiguration file created at: {default_config_path}")
+-        print("You can customize it further by editing this file directly.")
+-        return True
+-
+-    except Exception as e:
+-        print(f"Error creating config file: {e}", file=sys.stderr)
+-        return False
+-
+-
+-# Parse command-line arguments for config flag
+-def parse_args():
+-    parser = argparse.ArgumentParser(description="NetworkManager dmenu")
+-    parser.add_argument(
+-        "--config", dest="config_path", help="Path to configuration file"
+-    )
+-    # Parse only the --config argument, leaving the rest for dmenu
+-    # This allows us to maintain compatibility with existing command line flags
+-    args, remaining = parser.parse_known_args()
+-    # Put the remaining args back into sys.argv for cli_args() to use
+-    sys.argv[1:] = remaining
+-    return args
+-
+-
+-args = parse_args()
+-
+-# Config file priority:
+-# 1. Command line --config flag
+-# 2. NM_DMENU_CONFIG environment variable
+-# 3. Default path (~/.config/networkmanager-dmenu/config.ini)
+-if args.config_path:
+-    # Command line flag takes precedence if provided
+-    if isfile(args.config_path):
+-        config_path = args.config_path
+-    else:
+-        # Use default if specified file doesn't exist
+-        config_path = default_config_path
+-else:
+-    # Check environment variable
+-    env_config_path = os.getenv("NM_DMENU_CONFIG")
+-    if env_config_path and isfile(env_config_path):
+-        config_path = env_config_path
+-    else:
+-        # Fall back to default path
+-        config_path = default_config_path
+-
+-# Check if this is first run (no config file exists)
+-first_run = not os.path.exists(config_path)
+-if first_run:
+-    print("No configuration file found. Starting initial setup...")
+-    if setup_initial_config():
+-        print("Initial setup complete. Starting networkmanager-dmenu...")
+-    else:
+-        print("Initial setup failed. Using default settings.")
+-
+-# Read the configuration file
+-CONF.read(config_path)
+-
+-
+-def cli_args(args):
+-    """Remove certain flags from a list of arguments
+-
+-    Arguments: List of strings
+-
+-    Returns: List of CLI arguments with `prompt_*args` removed if present
+-    """
+-    # List of prompt flags to remove (both short and long forms)
+-    prompts_args = ["-p", "--prompt"]
+-    prompts_no_args = ["-d", "-dmenu", "--dmenu"]
+-
+-    i = 0
+-    while i < len(args):
+-        # Check for arguments with values
+-        if args[i] in prompts_args:
+-            del args[i]
+-            if i < len(args):  # Delete arg value, but not beyond list length
+-                del args[i]
+-        # Check for standalone args
+-        elif args[i] in prompts_no_args:
+-            del args[i]
+-        # Check for -p with no space before arguments (-ptext)
+-        elif args[i].startswith("-p") and len(args[i]) > 2:
+-            del args[i]
+-        # For all other flags, keep them to override config
+-        else:
+-            i += 1
+-
+-    return args
+-
+-
+-def run_dmenu(command, input_text=None):
+-    """Run a dmenu command and handle errors properly.
+-
+-    Args:
+-        command: list of command arguments
+-        input_text: optional string to pass as stdin
+-
+-    Returns:
+-        subprocess.CompletedProcess result
+-
+-    Raises:
+-        SystemExit: if the dmenu command fails with an error
+-    """
+-    result = subprocess.run(
+-        command,
+-        capture_output=True,
+-        check=False,
+-        input=input_text,
+-        encoding=ENC,
+-        env=ENV,
+-    )
+-    if result.returncode != 0 and result.stderr:
+-        error_msg = f"dmenu command failed: {result.stderr.strip()}"
+-        print(error_msg, file=sys.stderr)
+-        notify(error_msg, urgency="critical")
+-        sys.exit(result.returncode)
+-    return result
+-
+-
+-def dmenu_pass(command, color):
+-    """Check if dmenu passphrase patch is applied and return the correct command
+-    line arg list
+-
+-    Args: command - string
+-          color - obscure color string
+-    Returns: list or None
+-
+-    """
+-    if command != "dmenu":
+-        return None
+-    try:
+-        # Check for dmenu password patch
+-        dm_patch = (
+-            b"P"
+-            in subprocess.run(
+-                ["dmenu", "-h"], capture_output=True, check=False
+-            ).stderr
+-        )
+-    except FileNotFoundError:
+-        dm_patch = False
+-    return ["-P"] if dm_patch else ["-nb", color, "-nf", color]
+-
+-
+-def dmenu_cmd(prompt, active_lines=None):
+-    """Parse config.ini for menu options
+-
+-    Args: args - prompt: prompt to show
+-                 active_lines: list of line numbers to tag as active
+-    Returns: command invocation (as a list of strings) for example
+-                ["dmenu", "-p", "<prompt>", "-i"]
+-
+-    """
+-    # Create command string
+-    commands = {
+-        "bemenu": ["-p", str(prompt)],
+-        "dmenu": ["-p", str(prompt)],
+-        "fuzzel": ["--dmenu", "--placeholder", str(prompt)],
+-        "rofi": ["-dmenu", "-p", str(prompt)],
+-        "tofi": ["--require-match=false", f"--prompt-text={str(prompt)}: "],
+-        "walker": ["-d", "-p", str(prompt), "-k", "-n", "-f"],
+-        "wmenu": ["-p", str(prompt)],
+-        "wofi": ["--dmenu", "-p", str(prompt)],
+-        "yofi": ["--prompt", str(prompt)],
+-    }
+-    command = shlex.split(CONF.get("dmenu", "dmenu_command", fallback="dmenu"))
+-    command = cli_args(command)  # Strip unnecessary extra prompt/dmenu flags
+-    cmd_base = basename(command[0])
+-    command.extend(cli_args(sys.argv[1:]))
+-    command.extend(commands.get(cmd_base, []))
+-    # Highlighting
+-    highlight = CONF.getboolean("dmenu", "highlight", fallback=False)
+-    if highlight is True:
+-        # Rofi
+-        if cmd_base == "rofi" and active_lines:
+-            command.extend(["-a", ",".join([str(num) for num in active_lines])])
+-        # Wofi
+-        if cmd_base == "wofi" and active_lines:
+-            # add '-q' to prevent tag name and properties of pango markup from searchable
+-            command.extend(["-m", "-q"])
+-    # Passphrase prompts
+-    obscure = CONF.getboolean("dmenu_passphrase", "obscure", fallback=False)
+-    if prompt == "Passphrase" and obscure is True:
+-        obscure_color = CONF.get(
+-            "dmenu_passphrase", "obscure_color", fallback="#222222"
+-        )
+-        pass_prompts = {
+-            "bemenu": ["-x", "indicator"],
+-            "dmenu": dmenu_pass(cmd_base, obscure_color),
+-            "fuzzel": ["--password"],
+-            "rofi": ["-password"],
+-            "tofi": ["--hide-input=true", "--hidden-character=*"],
+-            "walker": ["-y", "-n"],
+-            "wmenu": ["-P"],
+-            "wofi": ["-P"],
+-            "yofi": ["--password"],
+-        }
+-        command.extend(pass_prompts.get(cmd_base, []))
+-
+-    if cmd_base == "yofi":
+-        command.extend(["dialog"])
+-    return command
+-
+-
+-def choose_adapter(client):
+-    """If there is more than one WiFi adapter installed, ask which one to use"""
+-    devices = client.get_devices()
+-    devices = [i for i in devices if i.get_device_type() == NM.DeviceType.WIFI]
+-    if not devices:
+-        return None
+-    if len(devices) == 1:
+-        return devices[0]
+-    device_names = "\n".join([d.get_iface() for d in devices])
+-    sel = run_dmenu(dmenu_cmd("CHOOSE ADAPTER:"), device_names).stdout
+-    if not sel.strip():
+-        sys.exit()
+-    devices = [i for i in devices if i.get_iface() == sel.strip()]
+-    if len(devices) != 1:
+-        raise ValueError(f"Selection was ambiguous: '{str(sel.strip())}'")
+-    return devices[0]
+-
+-
+-def is_running(cmd):
+-    try:
+-        subprocess.check_output(["pidof", cmd])
+-    except subprocess.CalledProcessError:
+-        return False
+-    else:
+-        return True
+-
+-
+-def bluetooth_get_enabled():
+-    """Check if bluetooth is enabled. Try bluetoothctl first, then rfkill.
+-
+-    Returns None if no bluetooth device was found.
+-    """
+-    if is_installed("bluetoothctl") and is_running("bluetoothd"):
+-        # Times out in 2 seconds, otherwise bluetoothctl will hang if bluetooth
+-        # service isn't running.
+-        try:
+-            res = subprocess.run(
+-                ["bluetoothctl <<< show"],
+-                shell=True,
+-                timeout=2,
+-                capture_output=True,
+-                text=True,
+-            )
+-            return "Powered: yes" in res.stdout
+-        except subprocess.TimeoutExpired:
+-            pass
+-    # See https://www.kernel.org/doc/Documentation/ABI/stable/sysfs-class-rfkill
+-    for path in pathlib.Path("/sys/class/rfkill/").glob("rfkill*"):
+-        if (path / "type").read_text().strip() == "bluetooth":
+-            return (path / "soft").read_text().strip() == "0"
+-    return None
+-
+-
+-def create_other_actions(client):
+-    """Return list of other actions that can be taken"""
+-    networking_enabled = client.networking_get_enabled()
+-    networking_action = "Disable" if networking_enabled else "Enable"
+-
+-    wifi_enabled = client.wireless_get_enabled()
+-    wifi_action = "Disable" if wifi_enabled else "Enable"
+-
+-    bluetooth_enabled = bluetooth_get_enabled()
+-    bluetooth_action = "Disable" if bluetooth_enabled else "Enable"
+-
+-    actions = [
+-        Action(f"{wifi_action} WiFi", toggle_wifi, not wifi_enabled),
+-        Action(
+-            f"{networking_action} Networking",
+-            toggle_networking,
+-            not networking_enabled,
+-        ),
+-    ]
+-    if bluetooth_enabled is not None:
+-        actions.append(
+-            Action(
+-                f"{bluetooth_action} Bluetooth",
+-                toggle_bluetooth,
+-                not bluetooth_enabled,
+-            )
+-        )
+-    actions += [
+-        Action("Launch Connection Manager", launch_connection_editor),
+-        Action("Delete a Connection", delete_connection),
+-    ]
+-    if wifi_enabled:
+-        actions.append(Action("Rescan WiFi Networks", rescan_wifi))
+-        actions.append(Action("Show WiFi password", show_wifi_password))
+-    return actions
+-
+-
+-def rescan_wifi():
+-    """
+-    Rescan WiFi Access Points
+-    """
+-    delay = CONF.getint("nmdm", "rescan_delay", fallback=5)
+-    for dev in CLIENT.get_devices():
+-        if gi.repository.NM.DeviceWifi is type(dev):
+-            try:
+-                dev.request_scan_async(None, rescan_cb, None)
+-                LOOP.run()
+-                sleep(delay)
+-                notify("WiFi scan complete")
+-                main()
+-            except gi.repository.GLib.Error as err:
+-                # Too frequent rescan error
+-                notify("WiFi rescan failed", urgency="critical")
+-                if not err.code == 6:  # pylint: disable=no-member
+-                    raise err
+-
+-
+-def rescan_cb(dev, res, _):
+-    """Callback for rescan_wifi. Just for notifications"""
+-    if dev.request_scan_finish(res) is True:
+-        notify("WiFi scan running...")
+-    else:
+-        notify("WiFi scan failed", urgency="critical")
+-    LOOP.quit()
+-
+-
+-def ssid_to_utf8(nm_ap):
+-    """Convert binary ssid to utf-8"""
+-    ssid = nm_ap.get_ssid()
+-    if not ssid:
+-        return ""
+-    ret = NM.utils_ssid_to_utf8(ssid.get_data())
+-    return ret
+-
+-
+-def prompt_saved(saved_cons):
+-    """Prompt for a saved connection."""
+-    actions = create_saved_actions(saved_cons)
+-    sel = get_selection(actions)
+-    sel()
+-
+-
+-def ap_security(nm_ap):
+-    """Parse the security flags to return a string with 'WPA2', etc."""
+-    flags = nm_ap.get_flags()
+-    wpa_flags = nm_ap.get_wpa_flags()
+-    rsn_flags = nm_ap.get_rsn_flags()
+-    sec_str = ""
+-    if (
+-        (flags & getattr(NM, "80211ApFlags").PRIVACY)
+-        and (wpa_flags == 0)
+-        and (rsn_flags == 0)
+-    ):
+-        sec_str = " WEP"
+-    if wpa_flags:
+-        sec_str = " WPA1"
+-    if rsn_flags & getattr(NM, "80211ApSecurityFlags").KEY_MGMT_PSK:
+-        sec_str += " WPA2"
+-    if rsn_flags & getattr(NM, "80211ApSecurityFlags").KEY_MGMT_SAE:
+-        sec_str += " WPA3"
+-    if (wpa_flags & getattr(NM, "80211ApSecurityFlags").KEY_MGMT_802_1X) or (
+-        rsn_flags & getattr(NM, "80211ApSecurityFlags").KEY_MGMT_802_1X
+-    ):
+-        sec_str += " 802.1X"
+-    if (wpa_flags & getattr(NM, "80211ApSecurityFlags").KEY_MGMT_OWE) or (
+-        rsn_flags & getattr(NM, "80211ApSecurityFlags").KEY_MGMT_OWE
+-    ):
+-        sec_str += " OWE"
+-
+-    # If there is no security use "--"
+-    if sec_str == "":
+-        sec_str = "--"
+-    return sec_str.lstrip()
+-
+-
+-class Action:  # pylint: disable=too-few-public-methods
+-    """Helper class to execute functions from a string variable"""
+-
+-    def __init__(self, name, func, args=None, active=False):
+-        self.name = name
+-        self.func = func
+-        self.is_active = active
+-        if args is None:
+-            self.args = None
+-        elif isinstance(args, list):
+-            self.args = args
+-        else:
+-            self.args = [args]
+-
+-    def __str__(self):
+-        return self.name
+-
+-    def __call__(self):
+-        if self.args is None:
+-            self.func()
+-        else:
+-            self.func(*self.args)
+-
+-
+-def conn_matches_adapter(conn, adapter):
+-    """Return True if the connection is applicable for the given adapter.
+-
+-    There seem to be two ways for a connection specify what interface it belongs
+-    to:
+-
+-    - By setting 'mac-address' in [wifi] to the adapter's MAC
+-    - By setting 'interface-name` in [connection] to the adapter's name.
+-
+-    Depending on how the connection was added, it seems like either
+-    'mac-address', 'interface-name' or neither of both is set.
+-    """
+-    # [wifi] mac-address
+-    setting_wireless = conn.get_setting_wireless()
+-    mac = setting_wireless.get_mac_address()
+-    if mac is not None:
+-        return mac == adapter.get_permanent_hw_address()
+-
+-    # [connection] interface-name
+-    setting_connection = conn.get_setting_connection()
+-    interface = setting_connection.get_interface_name()
+-    if interface is not None:
+-        return interface == adapter.get_iface()
+-
+-    # Neither is set, let's assume this connection is for multiple/all adapters.
+-    return True
+-
+-
+-def process_ap(nm_ap, is_active, adapter):
+-    """Activate/Deactivate a connection and get password if required"""
+-    if is_active:
+-        CLIENT.deactivate_connection_async(nm_ap, None, deactivate_cb, nm_ap)
+-        LOOP.run()
+-    else:
+-        conns_cur = [
+-            i
+-            for i in CONNS
+-            if i.get_setting_wireless() is not None
+-            and conn_matches_adapter(i, adapter)
+-        ]
+-        con = nm_ap.filter_connections(conns_cur)
+-        if len(con) > 1:
+-            raise ValueError("There are multiple connections possible")
+-
+-        if len(con) == 1:
+-            CLIENT.activate_connection_async(
+-                con[0], adapter, nm_ap.get_path(), None, activate_cb, nm_ap
+-            )
+-            LOOP.run()
+-        else:
+-            if ap_security(nm_ap) != "--":
+-                password = get_passphrase()
+-            else:
+-                password = ""
+-            set_new_connection(nm_ap, password, adapter)
+-
+-
+-def activate_cb(dev, res, data):
+-    """Notification if activate connection completed successfully"""
+-    try:
+-        conn = dev.activate_connection_finish(res)
+-    except GLib.Error:
+-        conn = None
+-    if conn is not None:
+-        notify(f"Activated {conn.get_id()}")
+-    else:
+-        notify(f"Problem activating {data.get_id()}", urgency="critical")
+-    LOOP.quit()
+-
+-
+-def deactivate_cb(dev, res, data):
+-    """Notification if deactivate connection completed successfully"""
+-    if dev.deactivate_connection_finish(res) is True:
+-        notify(f"Deactivated {data.get_id()}")
+-    else:
+-        notify(f"Problem deactivating {data.get_id()}", urgency="critical")
+-    LOOP.quit()
+-
+-
+-def process_vpngsm(con, activate):
+-    """Activate/deactive VPN or GSM connections"""
+-    if activate:
+-        CLIENT.activate_connection_async(
+-            con, None, None, None, activate_cb, con
+-        )
+-    else:
+-        CLIENT.deactivate_connection_async(con, None, deactivate_cb, con)
+-    LOOP.run()
+-
+-
+-def strength_bars(signal_strength):
+-    bars = NM.utils_wifi_strength_bars(signal_strength)
+-    wifi_chars = CONF.get("dmenu", "wifi_chars", fallback="")
+-    if wifi_chars:
+-        bars = "".join([wifi_chars[i] for i, j in enumerate(bars) if j == "*"])
+-    return " " * (len(wifi_chars) - len(bars)) + bars
+-
+-
+-def strength_icon(signal_strength):
+-    wifi_icons = CONF.get("dmenu", "wifi_icons", fallback="")
+-    if wifi_icons:
+-        return wifi_icons[round(signal_strength / 100 * (len(wifi_icons) - 1))]
+-    return ""
+-
+-
+-def create_ap_actions(aps, active_ap, active_connection, adapter):  # noqa pylint: disable=too-many-locals,line-too-long
+-    """For each AP in a list, create the string and its attached function
+-    (activate/deactivate)
+-
+-    """
+-    active_ap_bssid = active_ap.get_bssid() if active_ap is not None else ""
+-
+-    names = [ssid_to_utf8(ap) for ap in aps]
+-    max_len_name = max([len(name) for name in names]) if names else 0
+-    secs = [ap_security(ap) for ap in aps]
+-    max_len_sec = max([len(sec) for sec in secs]) if secs else 0
+-
+-    ap_actions = []
+-
+-    if CONF.getboolean("dmenu", "compact", fallback=False):
+-        format = CONF.get("dmenu", "format", fallback="{name}  {sec}  {bars}")
+-    else:
+-        format = CONF.get(
+-            "dmenu",
+-            "format",
+-            fallback="{name:<{max_len_name}s}  {sec:<{max_len_sec}s} {bars:>4}",
+-        )
+-
+-    for nm_ap, name, sec in zip(aps, names, secs):
+-        is_active = nm_ap.get_bssid() == active_ap_bssid
+-        signal_strength = nm_ap.get_strength()
+-        bars = strength_bars(signal_strength)
+-        icon = strength_icon(signal_strength)
+-        action_name = format.format(
+-            name=name,
+-            sec=sec,
+-            signal=signal_strength,
+-            bars=bars,
+-            icon=icon,
+-            max_len_name=max_len_name,
+-            max_len_sec=max_len_sec,
+-        )
+-        if is_active:
+-            ap_actions.append(
+-                Action(
+-                    action_name,
+-                    process_ap,
+-                    [active_connection, True, adapter],
+-                    active=True,
+-                )
+-            )
+-        else:
+-            ap_actions.append(
+-                Action(action_name, process_ap, [nm_ap, False, adapter])
+-            )
+-    return ap_actions
+-
+-
+-def create_hotspot_actions(hotspots, active):
+-    """Create the list of strings to display with associated function
+-    (activate/deactivate) for NetworkManager Hotspots.
+-
+-    """
+-    active_hotspot = [
+-        i
+-        for i in active
+-        if i.get_connection_type() == "802-11-wireless"
+-        and i.get_connection().get_setting_wireless().get_mode() == "ap"
+-    ]
+-    return _create_vpngsm_actions(hotspots, active_hotspot, "Hotspot")
+-
+-
+-def create_vpn_actions(vpns, active):
+-    """Create the list of strings to display with associated function
+-    (activate/deactivate) for VPN connections.
+-
+-    """
+-    active_vpns = [i for i in active if i.get_vpn()]
+-    return _create_vpngsm_actions(vpns, active_vpns, "VPN")
+-
+-
+-def create_vlan_actions(vlans, active):
+-    """Create the list of strings to display with associated function
+-    (activate/deactivate) for VLAN connections.
+-
+-    """
+-    active_vlans = [i for i in active if "vlan" == i.get_connection_type()]
+-    return _create_vpngsm_actions(vlans, active_vlans, "VLAN")
+-
+-
+-def create_wireguard_actions(wgs, active):
+-    """Create the list of strings to display with associated function
+-    (activate/deactivate) for Wireguard connections.
+-
+-    """
+-    active_wgs = [i for i in active if i.get_connection_type() == "wireguard"]
+-    return _create_vpngsm_actions(wgs, active_wgs, "Wireguard")
+-
+-
+-def create_eth_actions(eths, active):
+-    """Create the list of strings to display with associated function
+-    (activate/deactivate) for Ethernet connections.
+-
+-    """
+-    active_eths = [i for i in active if "ethernet" in i.get_connection_type()]
+-    return _create_vpngsm_actions(eths, active_eths, "Eth")
+-
+-
+-def create_gsm_actions(gsms, active):
+-    """Create the list of strings to display with associated function
+-    (activate/deactivate) GSM connections."""
+-    active_gsms = [
+-        i
+-        for i in active
+-        if i.get_connection() is not None
+-        and i.get_connection().is_type(NM.SETTING_GSM_SETTING_NAME)
+-    ]
+-    return _create_vpngsm_actions(gsms, active_gsms, "GSM")
+-
+-
+-def create_blue_actions(blues, active):
+-    """Create the list of strings to display with associated function
+-    (activate/deactivate) Bluetooth connections."""
+-    active_blues = [
+-        i
+-        for i in active
+-        if i.get_connection() is not None
+-        and i.get_connection().is_type(NM.SETTING_BLUETOOTH_SETTING_NAME)
+-    ]
+-    return _create_vpngsm_actions(blues, active_blues, "Bluetooth")
+-
+-
+-def create_saved_actions(saved):
+-    """Create the list of strings to display with associated function
+-    (activate/deactivate) for VPN connections.
+-
+-    """
+-    return _create_vpngsm_actions(saved, [], "SAVED")
+-
+-
+-def _create_vpngsm_actions(cons, active_cons, label):
+-    active_con_ids = [a.get_id() for a in active_cons]
+-    actions = []
+-    for con in cons:
+-        is_active = con.get_id() in active_con_ids
+-        try:
+-            # Get hotspot ssid
+-            if con.get_setting_wireless().get_mode() == "ap":
+-                hotspot = f" '{ssid_to_utf8(con.get_setting_wireless())}'"
+-            else:
+-                hotspot = ""
+-        except AttributeError:
+-            hotspot = ""
+-        action_name = f"{con.get_id()}{hotspot}:{label}"
+-        if is_active:
+-            active_connection = [
+-                a for a in active_cons if a.get_id() == con.get_id()
+-            ]
+-            if len(active_connection) != 1:
+-                raise ValueError(
+-                    f"Multiple active connections match {con.get_id()}"
+-                )
+-            active_connection = active_connection[0]
+-
+-            actions.append(
+-                Action(
+-                    action_name,
+-                    process_vpngsm,
+-                    [active_connection, False],
+-                    active=True,
+-                )
+-            )
+-        else:
+-            actions.append(Action(action_name, process_vpngsm, [con, True]))
+-    return actions
+-
+-
+-def create_wwan_actions(client):
+-    """Create WWWAN actions"""
+-    wwan_enabled = client.wwan_get_enabled()
+-    wwan_action = "Disable" if wwan_enabled else "Enable"
+-    return [Action(f"{wwan_action} WWAN", toggle_wwan, not wwan_enabled)]
+-
+-
+-def combine_actions(
+-    eths, aps, vlans, vpns, wgs, gsms, blues, wwan, hotspots, others, saved
+-):
+-    # pylint: disable=too-many-arguments
+-    """Combine all given actions into a list of actions.
+-
+-    Args: args - eths: list of Actions
+-                 aps: list of Actions
+-                 vpns: list of Actions
+-                 gsms: list of Actions
+-                 blues: list of Actions
+-                 wwan: list of Actions
+-                 hotspots: list of Actions
+-                 others: list of Actions
+-    """
+-    compact = CONF.getboolean("dmenu", "compact", fallback=False)
+-    empty_action = [Action("", None)] if not compact else []
+-    all_actions = []
+-    all_actions += eths + empty_action if eths else []
+-    all_actions += aps + empty_action if aps else []
+-    all_actions += vlans + empty_action if vlans else []
+-    all_actions += vpns + empty_action if vpns else []
+-    all_actions += wgs + empty_action if wgs else []
+-    all_actions += gsms + empty_action if (gsms and wwan) else []
+-    all_actions += blues + empty_action if blues else []
+-    all_actions += wwan + empty_action if wwan else []
+-    all_actions += hotspots + empty_action if hotspots else []
+-    all_actions += others + empty_action if others else []
+-    all_actions += saved + empty_action if saved else []
+-    return all_actions
+-
+-
+-def get_wofi_highlight_markup(action):
+-    highlight_fg = CONF.get("dmenu", "highlight_fg", fallback="")
+-    highlight_bg = CONF.get("dmenu", "highlight_bg", fallback="")
+-    highlight_bold = CONF.getboolean("dmenu", "highlight_bold", fallback=True)
+-
+-    style = ""
+-    if highlight_fg:
+-        style += f'foreground="{highlight_fg}" '
+-    if highlight_bg:
+-        style += f'background="{highlight_bg}" '
+-    if highlight_bold:
+-        style += 'weight="bold" '
+-
+-    return f"<span {style}>" + str(action) + "</span>"
+-
+-
+-def get_selection(all_actions):
+-    """Spawn dmenu for selection and execute the associated action."""
+-    command = shlex.split(CONF.get("dmenu", "dmenu_command", fallback="dmenu"))
+-    cmd_base = basename(command[0])
+-    active_chars = CONF.get("dmenu", "active_chars", fallback="==")
+-    highlight = CONF.getboolean("dmenu", "highlight", fallback=False)
+-    inp = []
+-
+-    if highlight is True and cmd_base == "rofi":
+-        inp = [str(action) for action in all_actions]
+-    elif highlight is True and cmd_base == "wofi":
+-        inp = [
+-            get_wofi_highlight_markup(action)
+-            if action.is_active
+-            else str(action)
+-            for action in all_actions
+-        ]
+-    else:
+-        inp = [
+-            (active_chars if action.is_active else " " * len(active_chars))
+-            + " "
+-            + str(action)
+-            for action in all_actions
+-        ]
+-    active_lines = [
+-        index for index, action in enumerate(all_actions) if action.is_active
+-    ]
+-
+-    prompt = CONF.get("dmenu", "prompt", fallback="Networks")
+-    command = dmenu_cmd(f"{prompt} ", active_lines=active_lines)
+-    sel = run_dmenu(command, "\n".join(inp)).stdout
+-
+-    if not sel.rstrip():
+-        sys.exit()
+-
+-    if highlight is True and cmd_base == "rofi":
+-        action = [i for i in all_actions if str(i).strip() == sel.strip()]
+-    elif highlight is True and cmd_base == "wofi":
+-        action = [
+-            i
+-            for i in all_actions
+-            if str(i).strip() == sel.strip()
+-            or get_wofi_highlight_markup(i) == sel.strip()
+-        ]
+-    else:
+-        action = [
+-            i
+-            for i in all_actions
+-            if (
+-                (str(i).strip() == str(sel.strip()) and not i.is_active)
+-                or (
+-                    active_chars + " " + str(i) == str(sel.rstrip("\n"))
+-                    and i.is_active
+-                )
+-            )
+-        ]
+-    if len(action) != 1:
+-        raise ValueError(f"Selection was ambiguous: '{str(sel.strip())}'")
+-    return action[0]
+-
+-
+-def toggle_networking(enable):
+-    """Enable/disable networking
+-
+-    Args: enable - boolean
+-
+-    """
+-    toggle = GLib.Variant.new_tuple(GLib.Variant.new_boolean(enable))
+-    try:
+-        CLIENT.dbus_call(
+-            NM.DBUS_PATH,
+-            NM.DBUS_INTERFACE,
+-            "Enable",
+-            toggle,
+-            None,
+-            -1,
+-            None,
+-            None,
+-            None,
+-        )
+-    except AttributeError:
+-        # Workaround for older versions of python-gobject
+-        CLIENT.networking_set_enabled(enable)
+-    notify(f"Networking {'enabled' if enable is True else 'disabled'}")
+-
+-
+-def toggle_wifi(enable):
+-    """Enable/disable WiFi
+-
+-    Args: enable - boolean
+-
+-    """
+-    toggle = GLib.Variant.new_boolean(enable)
+-    try:
+-        CLIENT.dbus_set_property(
+-            NM.DBUS_PATH,
+-            NM.DBUS_INTERFACE,
+-            "WirelessEnabled",
+-            toggle,
+-            -1,
+-            None,
+-            None,
+-            None,
+-        )
+-    except AttributeError:
+-        # Workaround for older versions of python-gobject
+-        CLIENT.wireless_set_enabled(enable)
+-    notify(f"WiFi {'enabled' if enable is True else 'disabled'}")
+-
+-
+-def toggle_wwan(enable):
+-    """Enable/disable WWAN
+-
+-    Args: enable - boolean
+-
+-    """
+-    toggle = GLib.Variant.new_boolean(enable)
+-    try:
+-        CLIENT.dbus_set_property(
+-            NM.DBUS_PATH,
+-            NM.DBUS_INTERFACE,
+-            "WwanEnabled",
+-            toggle,
+-            -1,
+-            None,
+-            None,
+-            None,
+-        )
+-    except AttributeError:
+-        # Workaround for older versions of python-gobject
+-        CLIENT.wwan_set_enabled(enable)
+-    notify(f"Wwan {'enabled' if enable is True else 'disabled'}")
+-
+-
+-def toggle_bluetooth(enable):
+-    """Enable/disable Bluetooth
+-
+-    Try bluetoothctl first, then drop to rfkill if it's not installed or
+-    bluetooth service isn't running.
+-
+-    Args: enable - boolean
+-
+-    References:
+-    https://github.com/blueman-project/blueman/blob/master/blueman/plugins/mechanism/RfKill.py
+-    https://www.kernel.org/doc/html/latest/driver-api/rfkill.html
+-    https://git.kernel.org/pub/scm/linux/kernel/git/stable/linux.git/tree/include/uapi/linux/rfkill.h?h=v5.8.9
+-
+-    """
+-    if is_installed("bluetoothctl") and is_running("bluetoothd"):
+-        # Times out in 2 seconds, otherwise bluetoothctl will hang if bluetooth
+-        # service isn't running.
+-        try:
+-            _ = subprocess.run(
+-                ["bluetoothctl", "power", "on" if enable is True else "off"],
+-                timeout=2,
+-                capture_output=True,
+-            )
+-        except subprocess.TimeoutExpired:
+-            pass
+-    if bluetooth_get_enabled() != enable:
+-        # Now try using rfkill
+-        type_bluetooth = 2
+-        op_change_all = 3
+-        idx = 0
+-        soft_state = 0 if enable else 1
+-        hard_state = 0
+-
+-        data = struct.pack(
+-            "IBBBB", idx, type_bluetooth, op_change_all, soft_state, hard_state
+-        )
+-
+-        try:
+-            with open("/dev/rfkill", "r+b", buffering=0) as rff:
+-                rff.write(data)
+-        except PermissionError:
+-            notify(
+-                "Lacking permission to write to /dev/rfkill.",
+-                "Check README for configuration options.",
+-                urgency="critical",
+-            )
+-    sleep(5)  # Needs a delay to ensure state has changed
+-    notify(f"Bluetooth {'enabled' if bluetooth_get_enabled() else 'disabled'}")
+-
+-
+-def launch_connection_editor():
+-    """Launch nmtui or the gui nm-connection-editor"""
+-    terminal = shlex.split(CONF.get("editor", "terminal", fallback="xterm"))
+-    gui_if_available = CONF.getboolean(
+-        "editor", "gui_if_available", fallback=True
+-    )
+-    gui = CONF.get("editor", "gui", fallback="nm-connection-editor")
+-    if gui_if_available is True:
+-        if is_installed(gui):
+-            subprocess.run(gui, check=False)
+-            return
+-    if is_installed("nmtui"):
+-        subprocess.run(terminal + ["-e", "nmtui"], check=False)
+-        return
+-    notify("No network connection editor installed", urgency="critical")
+-
+-
+-def show_wifi_password():
+-    """Run `nmcli device wifi show-password` for current connection"""
+-    terminal = shlex.split(CONF.get("editor", "terminal", fallback="xterm"))
+-    cmd = shlex.split(CONF.get("dmenu_passphrase", "show_pass", fallback=""))
+-    if cmd and is_installed(cmd[0]):
+-        subprocess.run(cmd, check=False)
+-    elif is_installed(terminal[0]):
+-        fallback = terminal + [
+-            "-e",
+-            "bash",
+-            "-c",
+-            "nmcli device wifi show-password; read -n1 -p 'Press any key to close...'",
+-        ]
+-        subprocess.run(fallback, check=False)
+-    else:
+-        notify("`terminal` and/or `show_pass` not configured. See README.")
+-
+-
+-def get_passphrase():
+-    """Get a password
+-
+-    Returns: string
+-
+-    """
+-    pinentry = CONF.get("dmenu", "pinentry", fallback=None)
+-    if pinentry:
+-        description = CONF.get(
+-            "pinentry", "description", fallback="Get network password"
+-        )
+-        prompt = CONF.get("pinentry", "prompt", fallback="Password: ")
+-        pin = ""
+-        out = subprocess.run(
+-            pinentry,
+-            capture_output=True,
+-            check=False,
+-            encoding=ENC,
+-            input=f"setdesc {description}\nsetprompt {prompt}\ngetpin\n",
+-        ).stdout
+-        if out:
+-            res = [i for i in out.split("\n") if i.startswith("D ")]
+-            if res and res[0].startswith("D "):
+-                pin = res[0].split("D ")[1]
+-        return pin
+-    return run_dmenu(dmenu_cmd("Passphrase"), "").stdout
+-
+-
+-def delete_connection():
+-    """Display list of NM connections and delete the selected one"""
+-    conn_acts = [
+-        Action(i.get_id(), i.delete_async, args=[None, delete_cb, None])
+-        for i in CONNS
+-    ]
+-    conn_names = "\n".join([str(i) for i in conn_acts])
+-    sel = run_dmenu(dmenu_cmd("CHOOSE CONNECTION TO DELETE:"), conn_names).stdout
+-    if not sel.strip():
+-        sys.exit()
+-    action = [i for i in conn_acts if str(i) == sel.rstrip("\n")]
+-    if len(action) != 1:
+-        raise ValueError(f"Selection was ambiguous: {str(sel)}")
+-    action[0]()
+-    LOOP.run()
+-
+-
+-def delete_cb(dev, res, _):
+-    """Notification if delete completed successfully"""
+-    if dev.delete_finish(res) is True:
+-        notify(f"Deleted {dev.get_id()}")
+-    else:
+-        notify(f"Problem deleting {dev.get_id()}", urgency="critical")
+-    LOOP.quit()
+-
+-
+-def set_new_connection(nm_ap, nm_pw, adapter):
+-    """Setup a new NetworkManager connection
+-
+-    Args: ap - NM.AccessPoint
+-          pw - string
+-
+-    """
+-    nm_pw = str(nm_pw).strip()
+-    profile = create_wifi_profile(nm_ap, nm_pw, adapter)
+-    CLIENT.add_and_activate_connection_async(
+-        profile, adapter, nm_ap.get_path(), None, verify_conn, profile
+-    )
+-    LOOP.run()
+-
+-
+-def create_wifi_profile(nm_ap, password, adapter):
+-    # From https://cgit.freedesktop.org/NetworkManager/NetworkManager/tree/examples/python/gi/add_connection.py
+-    # and https://cgit.freedesktop.org/NetworkManager/NetworkManager/tree/examples/python/dbus/add-wifi-psk-connection.py
+-    """Create the NM profile given the AP and passphrase"""
+-    ap_sec = ap_security(nm_ap)
+-    profile = NM.SimpleConnection.new()
+-
+-    s_con = NM.SettingConnection.new()
+-    s_con.set_property(NM.SETTING_CONNECTION_ID, ssid_to_utf8(nm_ap))
+-    s_con.set_property(NM.SETTING_CONNECTION_UUID, str(uuid.uuid4()))
+-    s_con.set_property(NM.SETTING_CONNECTION_TYPE, "802-11-wireless")
+-    profile.add_setting(s_con)
+-
+-    s_wifi = NM.SettingWireless.new()
+-    s_wifi.set_property(NM.SETTING_WIRELESS_SSID, nm_ap.get_ssid())
+-    s_wifi.set_property(NM.SETTING_WIRELESS_MODE, "infrastructure")
+-    s_wifi.set_property(
+-        NM.SETTING_WIRELESS_MAC_ADDRESS, adapter.get_permanent_hw_address()
+-    )
+-    profile.add_setting(s_wifi)
+-
+-    s_ip4 = NM.SettingIP4Config.new()
+-    s_ip4.set_property(NM.SETTING_IP_CONFIG_METHOD, "auto")
+-    profile.add_setting(s_ip4)
+-
+-    s_ip6 = NM.SettingIP6Config.new()
+-    s_ip6.set_property(NM.SETTING_IP_CONFIG_METHOD, "auto")
+-    profile.add_setting(s_ip6)
+-
+-    if ap_sec != "--":
+-        s_wifi_sec = NM.SettingWirelessSecurity.new()
+-        if "WPA" in ap_sec:
+-            if "WPA3" in ap_sec:
+-                s_wifi_sec.set_property(
+-                    NM.SETTING_WIRELESS_SECURITY_KEY_MGMT, "sae"
+-                )
+-            else:
+-                s_wifi_sec.set_property(
+-                    NM.SETTING_WIRELESS_SECURITY_KEY_MGMT, "wpa-psk"
+-                )
+-            s_wifi_sec.set_property(
+-                NM.SETTING_WIRELESS_SECURITY_AUTH_ALG, "open"
+-            )
+-            s_wifi_sec.set_property(NM.SETTING_WIRELESS_SECURITY_PSK, password)
+-        elif "WEP" in ap_sec:
+-            s_wifi_sec.set_property(
+-                NM.SETTING_WIRELESS_SECURITY_KEY_MGMT, "None"
+-            )
+-            s_wifi_sec.set_property(
+-                NM.SETTING_WIRELESS_SECURITY_WEP_KEY_TYPE,
+-                NM.WepKeyType.PASSPHRASE,
+-            )
+-            s_wifi_sec.set_wep_key(0, password)
+-        profile.add_setting(s_wifi_sec)
+-
+-    return profile
+-
+-
+-def verify_conn(client, result, data):
+-    """Callback function for add_and_activate_connection_async
+-
+-    Check if connection completes successfully. Delete the connection if there
+-    is an error.
+-
+-    """
+-    act_conn = client.add_and_activate_connection_finish(result)
+-    conn = act_conn.get_connection()
+-    try:
+-        if not all(
+-            [
+-                conn.verify(),
+-                conn.verify_secrets(),
+-                data.verify(),
+-                data.verify_secrets(),
+-            ]
+-        ):
+-            raise GLib.Error
+-        notify(f"Added {conn.get_id()}")
+-    except GLib.Error:
+-        try:
+-            notify(f"Connection to {conn.get_id()} failed", urgency="critical")
+-            conn.delete_async(None, None, None)
+-        except UnboundLocalError:
+-            pass
+-    finally:
+-        LOOP.quit()
+-
+-
+-def create_ap_list(adapter, active_connections):
+-    """Generate list of access points. Remove duplicate APs and hotspots,
+-    keeping strongest ones and the active AP
+-
+-    Args: adapter
+-          active_connections - list of all active connections
+-    Returns: aps - list of access points
+-             active_ap - active AP
+-             active_ap_con - active Connection
+-             adapter
+-
+-    """
+-    aps = []
+-    ap_names = []
+-    active_ap = adapter.get_active_access_point()
+-    aps_all = sorted(
+-        adapter.get_access_points(),
+-        key=lambda a: a.get_strength(),
+-        reverse=True,
+-    )
+-    if adapter.get_mode() == getattr(NM, "80211Mode").AP:
+-        # Remove active hotspot from AP list
+-        aps_all.remove(active_ap)
+-        active_ap = None
+-    conns_cur = [
+-        i
+-        for i in CONNS
+-        if i.get_setting_wireless() is not None
+-        and i.get_setting_wireless().get_mode() != "ap"  # filter out hotspots
+-        and conn_matches_adapter(i, adapter)
+-    ]
+-    try:
+-        ap_conns = active_ap.filter_connections(conns_cur) if active_ap else []
+-        active_ap_name = ssid_to_utf8(active_ap)
+-        active_ap_con = [
+-            active_conn
+-            for active_conn in active_connections
+-            if active_conn.get_connection() in ap_conns
+-        ]
+-    except AttributeError:
+-        active_ap_name = None
+-        active_ap_con = []
+-    if len(active_ap_con) > 1:
+-        raise ValueError("Multiple connection profiles match the wireless AP")
+-    active_ap_con = active_ap_con[0] if active_ap_con else None
+-    for nm_ap in aps_all:
+-        ap_name = ssid_to_utf8(nm_ap)
+-        if nm_ap != active_ap and ap_name == active_ap_name:
+-            # Skip adding AP if it's not active but same name as active AP
+-            continue
+-        if ap_name not in ap_names:
+-            ap_names.append(ap_name)
+-            aps.append(nm_ap)
+-    return aps, active_ap, active_ap_con, adapter
+-
+-
+-def notify(message, details=None, urgency="low"):
+-    """Use notify-send if available for notifications"""
+-    delay = CONF.getint("nmdm", "rescan_delay", fallback=5)
+-    show_notifications = CONF.getboolean("nmdm", "show_notifications", fallback=True)
+-    args = [
+-        "-u",
+-        urgency,
+-        "-a",
+-        "networkmanager-dmenu",
+-        "-t",
+-        str(delay * 1000),
+-        message,
+-    ]
+-    if details is not None:
+-        args.append(details)
+-    if is_installed("notify-send") and show_notifications:
+-        subprocess.run(["notify-send"] + args, check=False)
+-
+-
+-def run():  # pylint: disable=too-many-locals
+-    """Main script entrypoint"""
+-    try:
+-        subprocess.check_output(["pidof", "NetworkManager"])
+-    except subprocess.CalledProcessError:
+-        notify("WARNING: NetworkManager don't seems to be running")
+-        print("WARNING: NetworkManager don't seems to be running")
+-    active = CLIENT.get_active_connections()
+-    adapter = choose_adapter(CLIENT)
+-    if adapter:
+-        ap_actions = create_ap_actions(*create_ap_list(adapter, active))
+-    else:
+-        ap_actions = []
+-
+-    vpns = [i for i in CONNS if i.is_type(NM.SETTING_VPN_SETTING_NAME)]
+-    try:
+-        wgs = [i for i in CONNS if i.is_type(NM.SETTING_WIREGUARD_SETTING_NAME)]
+-    except AttributeError:
+-        # Workaround for older versions of python-gobject with no wireguard support
+-        wgs = []
+-    hotspots = [
+-        i
+-        for i in CONNS
+-        if i.get_setting_wireless()
+-        and i.get_setting_wireless().get_mode() == "ap"
+-    ]
+-    eths = [i for i in CONNS if i.is_type(NM.SETTING_WIRED_SETTING_NAME)]
+-    vlans = [i for i in CONNS if i.is_type(NM.SETTING_VLAN_SETTING_NAME)]
+-    blues = [i for i in CONNS if i.is_type(NM.SETTING_BLUETOOTH_SETTING_NAME)]
+-
+-    vpn_actions = create_vpn_actions(vpns, active)
+-    wg_actions = create_wireguard_actions(wgs, active)
+-    eth_actions = create_eth_actions(eths, active)
+-    vlan_actions = create_vlan_actions(vlans, active)
+-    blue_actions = create_blue_actions(blues, active)
+-    hotspot_actions = create_hotspot_actions(hotspots, active)
+-    other_actions = create_other_actions(CLIENT)
+-    wwan_installed = is_installed("ModemManager")
+-    if wwan_installed:
+-        gsms = [i for i in CONNS if i.is_type(NM.SETTING_GSM_SETTING_NAME)]
+-        gsm_actions = create_gsm_actions(gsms, active)
+-        wwan_actions = create_wwan_actions(CLIENT)
+-    else:
+-        gsm_actions = []
+-        wwan_actions = []
+-
+-    list_saved = CONF.getboolean("dmenu", "list_saved", fallback=False)
+-    saved_cons = [i for i in CONNS if i not in vpns + wgs + eths + blues]
+-    if list_saved:
+-        saved_actions = create_saved_actions(saved_cons)
+-    else:
+-        saved_actions = [
+-            Action("Saved connections", prompt_saved, [saved_cons])
+-        ]
+-
+-    actions = combine_actions(
+-        eth_actions,
+-        ap_actions,
+-        vlan_actions,
+-        vpn_actions,
+-        wg_actions,
+-        gsm_actions,
+-        blue_actions,
+-        wwan_actions,
+-        hotspot_actions,
+-        other_actions,
+-        saved_actions,
+-    )
+-    sel = get_selection(actions)
+-    sel()
+-
+-
+-def main():
+-    """Main. Enables script to be re-run after a WiFi rescan"""
+-    global CLIENT, CONNS, LOOP
+-    CLIENT = NM.Client.new(None)
+-    LOOP = GLib.MainLoop()
+-    CONNS = CLIENT.get_connections()
+-    run()
+-
+-
+-if __name__ == "__main__":
+-    main()
+-
+-# vim: set et ts=4 sw=4 :
++#!/bin/sh
++# Menú WiFi con rofi + wpa_cli (FreeBSD no tiene NetworkManager)
++theme="$HOME/.config/bspwm/config/rofi-themes/NetManagerDM.rasi"
++note() { dunstify -i network-wireless "WiFi" "$1"; }
++menu() { rofi -dmenu -i -p "$1" -theme "$theme"; }
++
++ifc=$(ifconfig -g wlan | head -n 1)
++[ -n "$ifc" ] || { note "No hay interfaz wlan"; exit 1; }
++wpa() { wpa_cli -i "$ifc" "$@"; }
++wpa ping >/dev/null 2>&1 || { note "No se puede hablar con wpa_supplicant (revisa ctrl_interface_group)"; exit 1; }
++
++wpa scan >/dev/null
++sleep 3
++tab=$(printf '\t')
++nets=$(wpa scan_results | awk -F'\t' 'NR > 1 && $5 != "" && !seen[$5]++ {print $5}')
++choice=$(printf 'Desconectar\nReconectar\n%s\n' "$nets" | menu "Networks")
++[ -n "$choice" ] || exit 0
++
++case "$choice" in
++    Desconectar) wpa disconnect >/dev/null; note "Desconectado"; exit ;;
++    Reconectar)  wpa reconnect >/dev/null; note "Reconectando"; exit ;;
++esac
++
++id=$(wpa list_networks | awk -F'\t' -v s="$choice" '$2 == s {print $1; exit}')
++if [ -z "$id" ]; then
++    flags=$(wpa scan_results | awk -F'\t' -v s="$choice" '$5 == s {print $4; exit}')
++    pass=""
++    case "$flags" in
++        *WPA*)
++            pass=$(rofi -dmenu -password -p "Password" -theme "$theme" </dev/null)
++            [ -n "$pass" ] || exit 0 ;;
++    esac
++    id=$(wpa add_network | tail -n 1)
++    ok=$(wpa set_network "$id" ssid "\"$choice\"")
++    if [ -n "$pass" ]; then
++        [ "$ok" = OK ] && ok=$(wpa set_network "$id" psk "\"$pass\"")
++    else
++        [ "$ok" = OK ] && ok=$(wpa set_network "$id" key_mgmt NONE)
++    fi
++    [ "$ok" = OK ] || { wpa remove_network "$id" >/dev/null; note "No se pudo crear la red"; exit 1; }
++    wpa enable_network "$id" >/dev/null
++fi
++wpa select_network "$id" >/dev/null
++wpa save_config >/dev/null
++note "Conectando a $choice"
+diff --git a/config/bspwm/bin/PowerMenu b/config/bspwm/bin/PowerMenu
+index 71f6ff3..0063700 100755
+--- a/config/bspwm/bin/PowerMenu
++++ b/config/bspwm/bin/PowerMenu
+@@ -20,7 +20,7 @@ _options="󰍁|Lock
+ rofi_cmd() {
+ 	rofi -dmenu \
+ 		-p "Goodbye ${USER}" \
+-		-mesg "Uptime: $(uptime -p | sed -e 's/up //g')" \
++		-mesg "Uptime: $(fbsd-status uptime | sed -e 's/up //g')" \
+ 		-theme "$HOME"/.config/bspwm/config/rofi-themes/PowerMenu.rasi
+ }
+ 
+@@ -31,9 +31,9 @@ if [ -n "$selected" ]; then
+ 
+     case $chosen in
+         "Lock") ScreenLocker ;;
+-        "Suspend") systemctl suspend ;;
++        "Suspend") power suspend ;;
+         "Logout") bspc quit ;;
+-        "Reboot") systemctl reboot ;;
+-        "Poweroff") systemctl poweroff ;;
++        "Reboot") power reboot ;;
++        "Poweroff") power poweroff ;;
+     esac
+ fi
+diff --git a/config/bspwm/bin/ScreenShoTer b/config/bspwm/bin/ScreenShoTer
+index 12fcb6e..7afd688 100755
+--- a/config/bspwm/bin/ScreenShoTer
++++ b/config/bspwm/bin/ScreenShoTer
+@@ -84,7 +84,7 @@ take_screenshot() {
+     esac
+ 
+     if maim "$@" "$filename"; then
+-        paplay /usr/share/sounds/freedesktop/stereo/screen-capture.oga >/dev/null 2>&1
++        paplay /usr/local/share/sounds/freedesktop/stereo/screen-capture.oga >/dev/null 2>&1
+         copy_screenshot
+     fi
+ 
+diff --git a/config/bspwm/bin/SetSysVars b/config/bspwm/bin/SetSysVars
+index 741b31d..bb79344 100755
+--- a/config/bspwm/bin/SetSysVars
++++ b/config/bspwm/bin/SetSysVars
+@@ -1,101 +1,5 @@
+ #!/bin/sh
+-# =============================================================
+-# Author:  gh0stzk
+-# Repo:    https://github.com/gh0stzk/dotfiles
+-# Date:    02.02.2025 08:44:12
+-#
+-# SetSysVars - Automated System Configuration for BSPWM
+-# Features:
+-#   ✔ Sets up variables for Polybar integration.
+-#      * Sets up network interface (re-detected on every run,
+-#        since it can change between machines/sessions: wifi
+-#        vs ethernet, docking station, etc.)
+-#      * Sets up graphics card (detected once, cached)
+-#      * Sets up power supply (detected once, cached)
+-#   ✔ Creates a lock file after first execution of the static
+-#     (hardware) detection only. Network detection always runs.
+-# Dependencies:
+-#   → Core: awk, grep, sed, iproute2 (All in Arch base)
+-#
+-# Copyright (C) 2021-2026 gh0stzk <z0mbi3.zk@protonmail.com>
+-# Licensed under GPL-3.0 license
+-# =============================================================
+-
+-CONFIG_FILE="$HOME/.config/bspwm/config/system.ini"
+-SFILE="$HOME/.config/bspwm/config/.sys"
+-
+-# Wait until the default route is up.
+-# Polls every 250ms for up to 5s, and still tolerates a slow NetworkManager start.
+-wait_for_network() {
+-    i=0
+-    while [ "$i" -lt 20 ]; do
+-        ip route show default 2>/dev/null | grep -q default && return 0
+-        i=$((i + 1))
+-        sleep 0.25
+-    done
+-    return 1
+-}
+-
+-# Atomically rewrite CONFIG_FILE
+-update_config() {
+-    tmpfile=$(mktemp "${CONFIG_FILE}.XXXXXX") || return 1
+-    awk -v net="$1" -v card="$2" -v bat="$3" -v adap="$4" \
+-        -v do_net="$5" -v do_static="$6" '
+-        do_net == "1" && /^sys_network_interface =/ { $0 = "sys_network_interface = " net }
+-        do_static == "1" && /^sys_graphics_card =/   { $0 = "sys_graphics_card = " card }
+-        do_static == "1" && /^sys_battery =/          { $0 = "sys_battery = " bat }
+-        do_static == "1" && /^sys_adapter =/          { $0 = "sys_adapter = " adap }
+-        { print }
+-    ' "$CONFIG_FILE" > "$tmpfile" && mv "$tmpfile" "$CONFIG_FILE"
+-}
+-
+-detect_network() {
+-    # Uses the default route's interface instead of "first UP link",
+-    # On boxes with both ethernet and wifi up, this follows whichever
+-    # one the kernel would actually route through (best metric).
+-    ip route show default 2>/dev/null | awk '{print $5; exit}'
+-}
+-
+-detect_graphics_card() {
+-    for entry in /sys/class/backlight/*; do
+-        [ -d "$entry" ] && { basename "$entry"; return; }
+-    done
+-    printf '%s' ""
+-}
+-
+-detect_battery() {
+-    for entry in /sys/class/power_supply/*; do
+-        entry_name=$(basename "$entry")
+-        case "$entry_name" in
+-            *BAT*) printf '%s' "$entry_name"; return ;;
+-        esac
+-    done
+-    printf '%s' ""
+-}
+-
+-detect_adapter() {
+-    for entry in /sys/class/power_supply/*; do
+-        entry_name=$(basename "$entry")
+-        case "$entry_name" in
+-            *AC*|*ADP*) printf '%s' "$entry_name"; return ;;
+-        esac
+-    done
+-    printf '%s' ""
+-}
+-
+-# Main execution
+-wait_for_network
+-primary_net=$(detect_network)
+-
+-if [ -f "$SFILE" ]; then
+-    # Hardware already cached: only refresh the network interface.
+-    update_config "$primary_net" "" "" "" 1 0
+-else
+-    # First run ever: detect everything and lock the static part.
+-    card=$(detect_graphics_card)
+-    battery=$(detect_battery)
+-    adapter=$(detect_adapter)
+-    if update_config "$primary_net" "$card" "$battery" "$adapter" 1 1; then
+-        touch "$SFILE"
+-    fi
+-fi
++# Solo actualiza la interfaz de red; batería y brillo se leen con fbsd-status
++cfg="$HOME/.config/bspwm/config/system.ini"
++net=$("$HOME"/.config/bspwm/bin/fbsd-status iface)
++[ -n "$net" ] && gsed -i "s/^sys_network_interface =.*/sys_network_interface = $net/" "$cfg"
+diff --git a/config/bspwm/bin/Updates b/config/bspwm/bin/Updates
+index 43ca6e1..176c0f2 100755
+--- a/config/bspwm/bin/Updates
++++ b/config/bspwm/bin/Updates
+@@ -44,29 +44,13 @@ sync_bars() {
+     fi
+ }
+ 
+-# Single source of truth for counting
++# Single source of truth for counting (catálogo local de pkg)
+ get_updates() {
+-    tmp_official=$(mktemp) && tmp_aur=$(mktemp) || return 1
+-
+-    checkupdates >"$tmp_official" 2>/dev/null &
+-    pid_official=$!
+-    paru -Qua >"$tmp_aur" 2>/dev/null &
+-    pid_aur=$!
+-
+-    wait "$pid_official"; official_status=$?
+-    wait "$pid_aur"
+-
+-    official_updates=$(cat "$tmp_official")
+-    aur_updates=$(cat "$tmp_aur")
+-    rm -f "$tmp_official" "$tmp_aur"
+-
+-    [ "$official_status" -eq 1 ] && return 1
+-
+-    official=0
+-    [ -n "$official_updates" ] && official=$(printf '%s\n' "$official_updates" | wc -l)
+-    aur=0
+-    [ -n "$aur_updates" ] && aur=$(printf '%s\n' "$aur_updates" | wc -l)
+-    total=$((official + aur))
++    official_updates=$(pkg version -vRl '<' 2>/dev/null) || return 1
++    aur_updates=""
++    total=0
++    [ -n "$official_updates" ] && total=$(printf '%s\n' "$official_updates" | wc -l | tr -d ' ')
++    return 0
+ }
+ 
+ # Persist the last successful result (count) and sync bars
+@@ -99,7 +83,7 @@ list_updates() {
+             printf "\n\033[1m\033[31mNo internet connection.\033[0m\n"
+         else
+             if [ -n "$official_updates" ]; then
+-                printf "\n\033[1m\033[34mOfficial updates:\033[0m\n"
++                printf "\n\033[1m\033[34mpkg updates:\033[0m\n"
+                 printf '%s\n' "$official_updates" | sed 's/->/\x1b[32;1m\x1b[0m/g'
+             fi
+ 
+diff --git a/config/bspwm/bin/bluetooth-polybar.sh b/config/bspwm/bin/bluetooth-polybar.sh
+index 2f43c97..fb23523 100755
+--- a/config/bspwm/bin/bluetooth-polybar.sh
++++ b/config/bspwm/bin/bluetooth-polybar.sh
+@@ -1,66 +1,3 @@
+ #!/bin/sh
+-# =============================================================
+-# Author: gh0stzk
+-# Date:   02.02.2025 13:06:58
+-# Repo:   https://github.com/gh0stzk/dotfiles
+-#
+-# Bluetooth Status Checker for Polybar
+-#
+-# Checks Bluetooth hardware presence, service status, and power state to display
+-# appropriate colored icon in Polybar. Optimized for reliability and performance.
+-#
+-# Features:
+-# - Single-pass config file parsing
+-# - Hardware presence validation
+-# - Service status checks with systemd
+-# - Graceful error handling for missing configs
+-# - Efficient command execution
+-#
+-# Copyright (C) 2021-2026 gh0stzk <z0mbi3.zk@protonmail.com>
+-# Licensed under GPL-3.0 license
+-# ----------------------------------------------------------------------------
+-
+-# Hardware Validation
+-BT_CLASS_PATH="/sys/class/bluetooth"
+-[ -d "$BT_CLASS_PATH" ] || exit 0  # Silent exit if no Bluetooth hardware
+-
+-# Config Handling
+-CONFIG_DIR="$HOME/.config/bspwm"
+-config_file="$CONFIG_DIR/bars/colors.ini"
+-
+-# Color Extraction with Fallbacks
+-read_power_colors() {
+-    # Read both colors in single pass
+-    awk 'BEGIN {on=""; off=""}
+-        /^blue =/ {on=$3; if (off != "") exit}
+-        /^grey =/ {off=$3; if (on != "") exit}
+-        END {print on " " off}' "$config_file"
+-}
+-
+-# Main Check Function
+-get_bt_status() {
+-    # Check systemd service state
+-    systemctl is-active bluetooth.service >/dev/null 2>&1 || return 1
+-
+-    # Get power state efficiently
+-    bluetoothctl show | grep -q "Powered: yes" && return 0 || return 2
+-}
+-
+-# Execution Flow
+-if [ -f "$config_file" ]; then
+-    set -- $(read_power_colors)
+-    POWER_ON="$1"
+-    POWER_OFF="$2"
+-else  # Fallback colors if config missing
+-    POWER_ON="#ffffff"
+-    POWER_OFF="#666666"
+-fi
+-
+-if get_bt_status; then
+-    echo "%{F${POWER_ON}}󰂯%{F-}"
+-elif [ $? -eq 2 ]; then
+-    echo "%{F${POWER_OFF}}󰂲%{F-}"
+-fi
+-
+-# Ensure clean exit for Polybar compatibility
++# FreeBSD no tiene BlueZ: el módulo queda oculto
+ exit 0
+diff --git a/config/bspwm/bin/fbsd-status b/config/bspwm/bin/fbsd-status
+new file mode 100755
+index 0000000..32bb6c2
+--- /dev/null
++++ b/config/bspwm/bin/fbsd-status
+@@ -0,0 +1,90 @@
++#!/bin/sh
++# Datos del sistema para polybar/eww en FreeBSD (sustituye /proc, /sys, iproute2)
++cache="${XDG_RUNTIME_DIR:-/tmp}/fbsd-status.$(id -u)"
++
++iface() { route -n get default 2>/dev/null | awk '/interface:/ {print $2; exit}'; }
++
++# Velocidad de bajada desde la llamada anterior
++net() {
++    i=$(iface)
++    [ -n "$i" ] || { echo "Offline"; return; }
++    rx=$(netstat -I "$i" -b -n -W | awk '/<Link/ {print $(NF-4); exit}')
++    now=$(date +%s)
++    old_rx=$rx old_t=$now
++    [ -r "$cache.net" ] && read -r old_rx old_t < "$cache.net"
++    echo "$rx $now" > "$cache.net"
++    awk -v d=$((rx - old_rx)) -v t=$((now - old_t)) 'BEGIN {
++        if (t < 1) t = 1; r = d / t / 1024; if (r < 0) r = 0
++        if (r >= 1024) printf "%.1f MB/s\n", r / 1024; else printf "%.0f KB/s\n", r }'
++}
++
++netname() {
++    i=$(iface)
++    case "$i" in
++        "") echo "Offline" ;;
++        wlan*) ifconfig "$i" | sed -n 's/^[[:space:]]*ssid \(.*\) channel .*/\1/p' | tr -d '"' ;;
++        *) echo "$i" ;;
++    esac
++}
++
++ip_addr() {
++    i=$(iface)
++    [ -n "$i" ] || { echo "Offline"; return; }
++    ifconfig "$i" inet | awk '/inet / {print $2; exit}'
++}
++
++vpn() {
++    ifconfig tun0 inet 2>/dev/null | awk '/inet / {print $2; exit}'
++}
++
++disk() {
++    set -- $(mount -p | awk '$2 == "/" {print $1, $3; exit}')
++    if [ "$2" = zfs ]; then
++        zfs list -H -o used "${1%%/*}"
++    else
++        df -h / | awk 'NR == 2 {print $3}'
++    fi
++}
++
++# Sin batería no imprime nada y polybar oculta el módulo
++battery() {
++    life=$(sysctl -n hw.acpi.battery.life 2>/dev/null) || return 0
++    [ "$life" -ge 0 ] 2>/dev/null || return 0
++    plug=""
++    [ "$(sysctl -n hw.acpi.acline 2>/dev/null)" = 1 ] && plug="+"
++    echo "${life}%${plug}"
++}
++
++bright() {
++    v=$(backlight -q 2>/dev/null) && echo "${v}%"
++}
++
++cputemp() {
++    t=$(sysctl -n dev.cpu.0.temperature 2>/dev/null)
++    t=${t%C}
++    echo "${t:-null}°"
++}
++
++uptime_short() {
++    boot=$(sysctl -n kern.boottime | sed 's/^{ sec = \([0-9]*\),.*/\1/')
++    s=$(($(date +%s) - boot))
++    d=$((s / 86400)) h=$((s % 86400 / 3600)) m=$((s % 3600 / 60))
++    out="up"
++    [ "$d" -gt 0 ] && out="$out ${d}d"
++    [ "$h" -gt 0 ] && out="$out ${h} hrs"
++    echo "$out ${m} min"
++}
++
++case "$1" in
++    net) net ;;
++    vpn) vpn ;;
++    ip) ip_addr ;;
++    iface) iface ;;
++    netname) netname ;;
++    disk) disk ;;
++    battery) battery ;;
++    bright) bright ;;
++    cputemp) cputemp ;;
++    uptime) uptime_short ;;
++    *) echo "uso: ${0##*/} net|ip|iface|netname|disk|battery|bright|cputemp|uptime" >&2; exit 1 ;;
++esac
+diff --git a/config/bspwm/bin/power b/config/bspwm/bin/power
+new file mode 100755
+index 0000000..8683508
+--- /dev/null
++++ b/config/bspwm/bin/power
+@@ -0,0 +1,8 @@
++#!/bin/sh
++# Requiere que el usuario esté en el grupo operator
++case "$1" in
++    suspend)  acpiconf -s 3 ;;
++    reboot)   shutdown -r now ;;
++    poweroff) shutdown -p now ;;
++    *) echo "uso: ${0##*/} suspend|reboot|poweroff" >&2; exit 1 ;;
++esac
+diff --git a/config/bspwm/bin/rofi-bluetooth b/config/bspwm/bin/rofi-bluetooth
+index c13746a..dd1f0cf 100755
+--- a/config/bspwm/bin/rofi-bluetooth
++++ b/config/bspwm/bin/rofi-bluetooth
+@@ -1,316 +1,2 @@
+-#!/usr/bin/env bash
+-#             __ _       _     _            _              _   _
+-#  _ __ ___  / _(_)     | |__ | |_   _  ___| |_ ___   ___ | |_| |__
+-# | '__/ _ \| |_| |_____| '_ \| | | | |/ _ \ __/ _ \ / _ \| __| '_ \
+-# | | | (_) |  _| |_____| |_) | | |_| |  __/ || (_) | (_) | |_| | | |
+-# |_|  \___/|_| |_|     |_.__/|_|\__,_|\___|\__\___/ \___/ \__|_| |_|
+-#
+-# Author: Nick Clyde (clydedroid)
+-#
+-# A script that generates a rofi menu that uses bluetoothctl to
+-# connect to bluetooth devices and display status info.
+-#
+-# Inspired by networkmanager-dmenu (https://github.com/firecat53/networkmanager-dmenu)
+-# Thanks to x70b1 (https://github.com/polybar/polybar-scripts/tree/master/polybar-scripts/system-bluetooth-bluetoothctl)
+-#
+-# Depends on:
+-#   Arch repositories: rofi, bluez-utils (contains bluetoothctl), bc
+-
+-# Constants
+-divider="---------"
+-goback="Back"
+-
+-# Checks if bluetooth controller is powered on
+-power_on() {
+-    if bluetoothctl show | grep -q "Powered: yes"; then
+-        return 0
+-    else
+-        return 1
+-    fi
+-}
+-
+-# Toggles power state
+-toggle_power() {
+-    if power_on; then
+-        bluetoothctl power off
+-        show_menu
+-    else
+-        if rfkill list bluetooth | grep -q 'blocked: yes'; then
+-            rfkill unblock bluetooth && sleep 3
+-        fi
+-        bluetoothctl power on
+-        show_menu
+-    fi
+-}
+-
+-# Checks if controller is scanning for new devices
+-scan_on() {
+-    if bluetoothctl show | grep -q "Discovering: yes"; then
+-        echo "Scan: on"
+-        return 0
+-    else
+-        echo "Scan: off"
+-        return 1
+-    fi
+-}
+-
+-# Toggles scanning state
+-toggle_scan() {
+-    if scan_on; then
+-        kill $(pgrep -f "bluetoothctl --timeout 5 scan on")
+-        bluetoothctl scan off
+-        show_menu
+-    else
+-        bluetoothctl --timeout 5 scan on
+-        echo "Scanning..."
+-        show_menu
+-    fi
+-}
+-
+-# Checks if controller is able to pair to devices
+-pairable_on() {
+-    if bluetoothctl show | grep -q "Pairable: yes"; then
+-        echo "Pairable: on"
+-        return 0
+-    else
+-        echo "Pairable: off"
+-        return 1
+-    fi
+-}
+-
+-# Toggles pairable state
+-toggle_pairable() {
+-    if pairable_on; then
+-        bluetoothctl pairable off
+-        show_menu
+-    else
+-        bluetoothctl pairable on
+-        show_menu
+-    fi
+-}
+-
+-# Checks if controller is discoverable by other devices
+-discoverable_on() {
+-    if bluetoothctl show | grep -q "Discoverable: yes"; then
+-        echo "Discoverable: on"
+-        return 0
+-    else
+-        echo "Discoverable: off"
+-        return 1
+-    fi
+-}
+-
+-# Toggles discoverable state
+-toggle_discoverable() {
+-    if discoverable_on; then
+-        bluetoothctl discoverable off
+-        show_menu
+-    else
+-        bluetoothctl discoverable on
+-        show_menu
+-    fi
+-}
+-
+-# Checks if a device is connected
+-device_connected() {
+-    device_info=$(bluetoothctl info "$1")
+-    if echo "$device_info" | grep -q "Connected: yes"; then
+-        return 0
+-    else
+-        return 1
+-    fi
+-}
+-
+-# Toggles device connection
+-toggle_connection() {
+-    if device_connected "$1"; then
+-        bluetoothctl disconnect "$1"
+-        device_menu "$device"
+-    else
+-        bluetoothctl connect "$1"
+-        device_menu "$device"
+-    fi
+-}
+-
+-# Checks if a device is paired
+-device_paired() {
+-    device_info=$(bluetoothctl info "$1")
+-    if echo "$device_info" | grep -q "Paired: yes"; then
+-        echo "Paired: yes"
+-        return 0
+-    else
+-        echo "Paired: no"
+-        return 1
+-    fi
+-}
+-
+-# Toggles device paired state
+-toggle_paired() {
+-    if device_paired "$1"; then
+-        bluetoothctl remove "$1"
+-        device_menu "$device"
+-    else
+-        bluetoothctl pair "$1"
+-        device_menu "$device"
+-    fi
+-}
+-
+-# Checks if a device is trusted
+-device_trusted() {
+-    device_info=$(bluetoothctl info "$1")
+-    if echo "$device_info" | grep -q "Trusted: yes"; then
+-        echo "Trusted: yes"
+-        return 0
+-    else
+-        echo "Trusted: no"
+-        return 1
+-    fi
+-}
+-
+-# Toggles device connection
+-toggle_trust() {
+-    if device_trusted "$1"; then
+-        bluetoothctl untrust "$1"
+-        device_menu "$device"
+-    else
+-        bluetoothctl trust "$1"
+-        device_menu "$device"
+-    fi
+-}
+-
+-# Prints a short string with the current bluetooth status
+-# Useful for status bars like polybar, etc.
+-print_status() {
+-    if power_on; then
+-        printf ''
+-
+-        paired_devices_cmd="devices Paired"
+-        # Check if an outdated version of bluetoothctl is used to preserve backwards compatibility
+-        if (( $(echo "$(bluetoothctl version | cut -d ' ' -f 2) < 5.65" | bc -l) )); then
+-            paired_devices_cmd="paired-devices"
+-        fi
+-
+-        mapfile -t paired_devices < <(bluetoothctl $paired_devices_cmd | grep Device | cut -d ' ' -f 2)
+-        counter=0
+-
+-        for device in "${paired_devices[@]}"; do
+-            if device_connected "$device"; then
+-                device_alias=$(bluetoothctl info "$device" | grep "Alias" | cut -d ' ' -f 2-)
+-
+-                if [ $counter -gt 0 ]; then
+-                    printf ", %s" "$device_alias"
+-                else
+-                    printf " %s" "$device_alias"
+-                fi
+-
+-                ((counter++))
+-            fi
+-        done
+-        printf "\n"
+-    else
+-        echo ""
+-    fi
+-}
+-
+-# A submenu for a specific device that allows connecting, pairing, and trusting
+-device_menu() {
+-    device=$1
+-
+-    # Get device name and mac address
+-    device_name=$(echo "$device" | cut -d ' ' -f 3-)
+-    mac=$(echo "$device" | cut -d ' ' -f 2)
+-
+-    # Build options
+-    if device_connected "$mac"; then
+-        connected="Connected: yes"
+-    else
+-        connected="Connected: no"
+-    fi
+-    paired=$(device_paired "$mac")
+-    trusted=$(device_trusted "$mac")
+-    options="$connected\n$paired\n$trusted\n$divider\n$goback\nExit"
+-
+-    # Open rofi menu, read chosen option
+-    chosen="$(echo -e "$options" | $rofi_command "$device_name")"
+-
+-    # Match chosen option to command
+-    case "$chosen" in
+-        "" | "$divider")
+-            echo "No option chosen."
+-            ;;
+-        "$connected")
+-            toggle_connection "$mac"
+-            ;;
+-        "$paired")
+-            toggle_paired "$mac"
+-            ;;
+-        "$trusted")
+-            toggle_trust "$mac"
+-            ;;
+-        "$goback")
+-            show_menu
+-            ;;
+-    esac
+-}
+-
+-# Opens a rofi menu with current bluetooth status and options to connect
+-show_menu() {
+-    # Get menu options
+-    if power_on; then
+-        power="Power: on"
+-
+-        # Human-readable names of devices, one per line
+-        # If scan is off, will only list paired devices
+-        devices=$(bluetoothctl devices | grep Device | cut -d ' ' -f 3-)
+-
+-        # Get controller flags
+-        scan=$(scan_on)
+-        pairable=$(pairable_on)
+-        discoverable=$(discoverable_on)
+-
+-        # Options passed to rofi
+-        options="$devices\n$divider\n$power\n$scan\n$pairable\n$discoverable\nExit"
+-    else
+-        power="Power: off"
+-        options="$power\nExit"
+-    fi
+-
+-    # Open rofi menu, read chosen option
+-    chosen="$(echo -e "$options" | $rofi_command "Bluetooth")"
+-
+-    # Match chosen option to command
+-    case "$chosen" in
+-        "" | "$divider")
+-            echo "No option chosen."
+-            ;;
+-        "$power")
+-            toggle_power
+-            ;;
+-        "$scan")
+-            toggle_scan
+-            ;;
+-        "$discoverable")
+-            toggle_discoverable
+-            ;;
+-        "$pairable")
+-            toggle_pairable
+-            ;;
+-        *)
+-            device=$(bluetoothctl devices | grep "$chosen")
+-            # Open a submenu if a device is selected
+-            if [[ $device ]]; then device_menu "$device"; fi
+-            ;;
+-    esac
+-}
+-
+-# Rofi command to pipe into, can add any options here
+-rofi_command="rofi -theme ~/.config/bspwm/config/rofi-themes/Bluetooth.rasi -dmenu $* -p"
+-
+-case "$1" in
+-    --status)
+-        print_status
+-        ;;
+-    *)
+-        show_menu
+-        ;;
+-esac
++#!/bin/sh
++dunstify -i bluetooth-disabled "Bluetooth" "Sin soporte en este port (FreeBSD no tiene BlueZ)"
+diff --git a/config/bspwm/bspwmrc b/config/bspwm/bspwmrc
+index 17b43de..32d68e5 100755
+--- a/config/bspwm/bspwmrc
++++ b/config/bspwm/bspwmrc
+@@ -13,7 +13,8 @@
+ # =============================================================
+ 
+ # Set environment variables
+-export PATH="$HOME/.config/bspwm/bin:$PATH"
++# gnu/ contiene enlaces sed->gsed, stat->gstat, etc. (los crea el instalador)
++export PATH="$HOME/.config/bspwm/gnu:$HOME/.config/bspwm/bin:$PATH"
+ export XDG_CURRENT_DESKTOP='bspwm'
+ ## Fix java applications
+ export _JAVA_AWT_WM_NONREPARENTING=1
+@@ -55,7 +56,7 @@ bspc config pointer_action3           resize_corner
+ #  ╩ ╩╚═╝ ╩ ╚═╝╚═╝ ╩ ╩ ╩╩╚═ ╩
+ 
+ run() {
+-  if ! pidof -q "$1"; then
++  if ! pgrep -qx "$1"; then
+     "$@" &
+   fi
+ }
+@@ -76,11 +77,18 @@ run picom --config "${HOME}"/.config/bspwm/config/picom/picom.conf
+ run xsettingsd --config="${HOME}"/.config/bspwm/config/xsettingsd >/dev/null 2>&1
+ 
+ # Launch eww daemon
+-pidof -q eww || { eww -c "${HOME}"/.config/bspwm/eww daemon & }
++pgrep -qx eww || { eww -c "${HOME}"/.config/bspwm/eww daemon & }
+ 
+ # Launch clipboard daemon
+ run clipcatd
+ 
++# Servicios de usuario (en Arch los maneja systemd)
++pulseaudio --check || pulseaudio --start
++pgrep -qx musicpd || musicpd
++if ! pgrep -qf 'bspwm-updates-loop'; then
++    sh -c 'while pgrep -qx bspwm; do Updates --sync-polybar; sleep 900; done' bspwm-updates-loop &
++fi
++
+ # Launch polkit
+ run lxpolkit
+ 
+diff --git a/config/bspwm/config/modules/03-gtk.sh b/config/bspwm/config/modules/03-gtk.sh
+index 99d1ba4..8e5b651 100644
+--- a/config/bspwm/config/modules/03-gtk.sh
++++ b/config/bspwm/config/modules/03-gtk.sh
+@@ -9,7 +9,7 @@ sed -i "$HOME"/.config/bspwm/config/xsettingsd \
+ sed -i -e "s/Inherits=.*/Inherits=$gtk_cursor/" "$HOME"/.icons/default/index.theme
+ 
+ # Reload daemon and apply gtk theme
+-if pidof -q xsettingsd; then
++if pgrep -qx xsettingsd; then
+     pkill -1 xsettingsd
+ fi
+ xsetroot -cursor_name left_ptr
+diff --git a/config/bspwm/config/modules/05-st.sh b/config/bspwm/config/modules/05-st.sh
+index 905534b..e933eb9 100644
+--- a/config/bspwm/config/modules/05-st.sh
++++ b/config/bspwm/config/modules/05-st.sh
+@@ -41,4 +41,4 @@ st.alpha:   ${P_TERM_OPACITY}
+ EOF
+ 
+ xrdb -merge "$HOME/.config/st/xresources"
+-pidof -q st && killall -USR1 -e st
++pkill -USR1 -x st
+diff --git a/config/bspwm/config/sxhkdrc b/config/bspwm/config/sxhkdrc
+index 72bd0c0..3a3f4b5 100644
+--- a/config/bspwm/config/sxhkdrc
++++ b/config/bspwm/config/sxhkdrc
+@@ -292,11 +292,11 @@ super + alt + o
+ 
+ # Power off system
+ ctrl + super + alt + p
+-    systemctl poweroff
++    power poweroff
+ 
+ # Reboot system
+ ctrl + super + alt + r
+-    systemctl reboot
++    power reboot
+ 
+ # Lockscreen
+ ctrl + super + alt + l
+diff --git a/config/bspwm/eww/profilecard/profilecard.yuck b/config/bspwm/eww/profilecard/profilecard.yuck
+index 56c4745..faef6f9 100644
+--- a/config/bspwm/eww/profilecard/profilecard.yuck
++++ b/config/bspwm/eww/profilecard/profilecard.yuck
+@@ -7,12 +7,12 @@
+ ;; Profile
+ (defvar IMAGEP "../config/assets/profile.png")
+ (defpoll username :interval "24h" "whoami")
+-(defpoll hostname :interval "24h" "cat /etc/hostname")
+-(defpoll uptime :interval "30s" "uptime -p | sed -E -e 's/hour(s)?/hrs/g' -e 's/minute(s)?/min/g'")
++(defpoll hostname :interval "24h" "hostname")
++(defpoll uptime :interval "30s" "fbsd-status uptime")
+ 
+ ;; Pacman
+ (defpoll UPDATES :interval "15m" `cat $HOME/.cache/Updates.txt 2>/dev/null`)
+-(defpoll packages :interval "1h" "pacman -Q | wc -l")
++(defpoll packages :interval "1h" "pkg info -q | wc -l")
+ 
+ ;; Weather
+ (defpoll weathericon :interval "15m" "Weather icon")
+@@ -135,7 +135,7 @@
+ 					:spacing 8
+ 					(label :class "arch-icon"
+ 						   :halign "start"
+-						   :text "󰣇")
++						   :text "")
+ 					(box
+ 						 :space-evenly "false"
+ 						 (box :orientation "v"
+@@ -144,7 +144,7 @@
+ 							  :style "margin-left: 10px;"
+ 							  (label :class "os-icon"
+ 									 :halign "start"
+-									 :text "󰣇")
++									 :text "")
+ 							  (label :class "pkgs-icon"
+ 									 :halign "start"
+ 									 :text "󰮯")
+diff --git a/config/bspwm/eww/profilecard/scripts/Airplane b/config/bspwm/eww/profilecard/scripts/Airplane
+index 45431c7..dfe49b1 100755
+--- a/config/bspwm/eww/profilecard/scripts/Airplane
++++ b/config/bspwm/eww/profilecard/scripts/Airplane
+@@ -37,7 +37,7 @@ icon() {
+ }
+ 
+ airplane_on() {
+-    nmcli networking off
++    for i in $(ifconfig -g wlan); do wpa_cli -i "$i" disconnect >/dev/null; done
+ 
+     if has_bluetooth; then
+         bluetooth_state=$(bluetoothctl show | grep -q "Powered: yes" && echo "On" || echo "Off")
+@@ -55,7 +55,7 @@ airplane_on() {
+ }
+ 
+ airplane_off() {
+-    nmcli networking on
++    for i in $(ifconfig -g wlan); do wpa_cli -i "$i" reconnect >/dev/null; done
+ 
+     if has_bluetooth; then
+         prev_bluetooth_state=$(sed -n '2p' "$cache_file" 2>/dev/null)
+diff --git a/config/bspwm/eww/profilecard/scripts/Bluetooth b/config/bspwm/eww/profilecard/scripts/Bluetooth
+index 0c53e0a..8af2bd3 100755
+--- a/config/bspwm/eww/profilecard/scripts/Bluetooth
++++ b/config/bspwm/eww/profilecard/scripts/Bluetooth
+@@ -1,73 +1,6 @@
+ #!/bin/sh
+-# =============================================================
+-# Script to detect and control the bluetooth info on eww widget
+-# gh0stzk | https://github.com/gh0stzk/dotfiles
+-# 12.07.2024 09:51:19
+-# Copyright (C) 2021-2025 gh0stzk <z0mbi3.zk@protonmail.com>
+-# =============================================================
+-
+-# Function to check if the system has Bluetooth and if the service is active
+-has_bluetooth() {
+-    if ! rfkill list bluetooth > /dev/null 2>&1; then
+-        return 1
+-    fi
+-
+-    if systemctl is-active bluetooth > /dev/null 2>&1; then
+-        return 0
+-    else
+-        return 1
+-    fi
+-}
+-
+-# Function to get the Bluetooth icon
+-get_icon() {
+-    if has_bluetooth; then
+-        if bluetoothctl show | grep -q "Powered: yes"; then
+-            echo "󰂯"
+-        else
+-            echo "󰂲"
+-        fi
+-    else
+-        echo "󰂲"
+-    fi
+-}
+-
+-# Function to get connected device name or status
+-get_name() {
+-    if has_bluetooth; then
+-        if bluetoothctl show | grep -q "Powered: yes"; then
+-            connected_devices=$(bluetoothctl info | grep "Name" | sed 's/^\s*Name: //')
+-            if [ -n "$connected_devices" ]; then
+-                echo "$connected_devices" | awk '{s = s $0 ", "} END {sub(", $", "", s); print s}'
+-            else
+-                echo "On"
+-            fi
+-        else
+-            echo "Off"
+-        fi
+-    else
+-        echo "Null"
+-    fi
+-}
+-
+-# Function to toggle Bluetooth status
+-toggle() {
+-    if has_bluetooth; then
+-        if bluetoothctl show | grep -q "Powered: yes"; then
+-            bluetoothctl power off
+-            dunstify -i bluetooth-disabled -a Bluetooth "Bluetooth" "Bluetooth has been turned off."
+-        else
+-            bluetoothctl power on
+-            dunstify -i bluetooth -a Bluetooth "Bluetooth" "Bluetooth has been turned on."
+-        fi
+-    else
+-        dunstify -i bluetooth-disabled -a Bluetooth "Bluetooth" "Bluetooth is not available or the service is inactive."
+-    fi
+-}
+-
+ case "$1" in
+-    --icon)   get_icon ;;
+-    --name)   get_name ;;
+-    --toggle) toggle ;;
+-    *)        echo "Uso: $0 [--icon|--name|--toggle]" ;;
++    --icon)   echo "󰂲" ;;
++    --name)   echo "N/A" ;;
++    --toggle) rofi-bluetooth ;;
+ esac
+diff --git a/config/bspwm/eww/profilecard/scripts/GameMode b/config/bspwm/eww/profilecard/scripts/GameMode
+index da33161..0c33cfb 100755
+--- a/config/bspwm/eww/profilecard/scripts/GameMode
++++ b/config/bspwm/eww/profilecard/scripts/GameMode
+@@ -8,7 +8,6 @@
+ 
+ CACHE_DIR="$HOME/.cache/$USER"
+ CACHE_FILE="$CACHE_DIR/gamemode_state"
+-CPU_GOVERNOR_PATH="/sys/devices/system/cpu/cpu0/cpufreq/scaling_governor"
+ 
+ # Create cache directory if it does not exist
+ mkdir -p "$CACHE_DIR"
+@@ -20,37 +19,19 @@ get_state() {
+ }
+ 
+ # Function to change CPU governor
+-set_cpu_governor() {
+-    governor=$1
+-    echo "$governor" | pkexec tee /sys/devices/system/cpu/*/cpufreq/scaling_governor >/dev/null
+-}
+-
+-# Function to activate Game Mode
+ gamemode_on() {
+-    prev_governor=$(cat "$CPU_GOVERNOR_PATH")
+-    echo "$prev_governor" > "$CACHE_DIR/cpu_governor"
+-
+-	dunstctl set-paused true
+-    pkill -f picom
+-    set_cpu_governor performance
++    dunstctl set-paused true
++    pkill -x picom
+     echo "On" > "$CACHE_FILE"
+-
+ }
+ 
+-# Function to deactivate Game Mode
+ gamemode_off() {
+     dunstctl set-paused false
+-    picom --config "$HOME/.config/bspwm/config/picom.conf" &
+-
+-    prev_governor=$(cat "$CACHE_DIR/cpu_governor")
+-    set_cpu_governor "$prev_governor"
+-
++    picom --config "$HOME/.config/bspwm/config/picom/picom.conf" &
+     echo "Off" > "$CACHE_FILE"
+-
+-    dunstify -i games "Game Mode" "Game Mode desactivado. Picom reiniciado, notificaciones reanudadas y CPU $prev_governor restaurada."
++    dunstify -i games "Game Mode" "Game Mode desactivado. Picom y notificaciones reanudados."
+ }
+ 
+-# Function to toggle Game Mode
+ toggle() {
+     if [ $(get_state) = "Off" ]; then
+         gamemode_on
+diff --git a/config/bspwm/eww/profilecard/scripts/Network b/config/bspwm/eww/profilecard/scripts/Network
+index 1cf4da0..7dbef2e 100755
+--- a/config/bspwm/eww/profilecard/scripts/Network
++++ b/config/bspwm/eww/profilecard/scripts/Network
+@@ -9,50 +9,18 @@
+ 
+ # Function to check if there is an Internet connection
+ is_online() {
+-    ping -c 1 -W 1 archlinux.org > /dev/null 2>&1
++    ping -c 1 -t 2 freebsd.org >/dev/null 2>&1
+ }
+ 
+-# Get the connection type and network name
+-get_network_info() {
+-    connection_type=""
+-    network_name=""
+-
+-    # Use nmcli to detect active connection
+-    connected_device=$(nmcli -t -f DEVICE,TYPE,STATE dev status | awk -F: '
+-        $3 == "connected" && $1 != "lo" && $2 ~ /^(ethernet|wifi)$/ {print $1,$2; exit}
+-        ')
+-
+-    if [ -n "$connected_device" ]; then
+-        connection_type=$(echo "$connected_device" | cut -d' ' -f2)
+-        network_name=$(nmcli -t -f DEVICE,CONNECTION dev status | awk -F: -v dev="$(echo "$connected_device" | cut -d' ' -f1)" '
+-            $1 == dev {print $2; exit}
+-        ')
+-    fi
+-
+-    # Determine status and icon
+-    if is_online; then
+-        case "$connection_type" in
+-            "ethernet")
+-                STATUS="Ethernet"
+-                ICON="󰈀"
+-                ;;
+-            "wifi")
+-                STATUS="${network_name:-Wi-Fi}"
+-                ICON="󰖩"
+-                ;;
+-            *)
+-                STATUS="Desconocido"
+-                ICON="󰖪"
+-                ;;
+-        esac
+-    else
+-        STATUS="Offline"
+-        ICON="󰖪"
+-    fi
+-}
+-
+-# Get network information
+-get_network_info
++STATUS="Offline"
++ICON="󰖪"
++if is_online; then
++    name=$("$HOME"/.config/bspwm/bin/fbsd-status netname)
++    case "$("$HOME"/.config/bspwm/bin/fbsd-status iface)" in
++        wlan*) STATUS="${name:-Wi-Fi}"; ICON="󰖩" ;;
++        *)     STATUS="Ethernet";       ICON="󰈀" ;;
++    esac
++fi
+ 
+ case "$1" in
+     --status) echo "$STATUS" ;;
+diff --git a/config/bspwm/eww/profilecard/scripts/cpuTemp b/config/bspwm/eww/profilecard/scripts/cpuTemp
+index 6bded9a..b5daef5 100755
+--- a/config/bspwm/eww/profilecard/scripts/cpuTemp
++++ b/config/bspwm/eww/profilecard/scripts/cpuTemp
+@@ -1,63 +1,2 @@
+ #!/bin/sh
+-# =============================================================
+-# Author: gh0stzk
+-# Repo:   https://github.com/gh0stzk/dotfiles
+-# Date:   24.04.2025
+-#
+-# Script Name: cpuTemp
+-# Description: Advanced CPU temperature monitor with multi-sensor detection
+-# Features:
+-#   - Scans 10+ common thermal sensor paths
+-#   - Auto-detects valid temperature readings
+-#   - Returns highest core temperature in Celsius
+-#   - Handles special hardware (ThinkPad, Samsung, PCI devices)
+-#   - Integrate with status bars/notifications
+-#   - Null output: Returns "null" if no valid sensors found
+-#
+-# Copyright (C) 2021-2025 gh0stzk <z0mbi3.zk@protonmail.com>
+-# Licensed under GPL-3.0 license
+-# =============================================================
+-
+-# Common Temperature Sensor Paths
+-PATHS="/sys/class/thermal/thermal_zone*/temp
+-/sys/devices/platform/coretemp.*/hwmon/hwmon*/temp*_input
+-/sys/devices/virtual/thermal/thermal_zone*/temp
+-/sys/devices/virtual/thermal/cooling_device*/temp
+-/sys/bus/acpi/devices/LNXTHERM:*/thermal_zone/temp
+-/sys/devices/platform/samsung/thermal/temperature
+-/sys/class/hwmon/hwmon*/temp*_input
+-/sys/devices/pci*/*/hwmon/hwmon*/temp1_input
+-/sys/devices/platform/thinkpad_hwmon/hwmon/hwmon*/temp*_input
+-/sys/devices/virtual/thermal/cooling_device*/cur_state"
+-
+-find_cpu_temp() {
+-    max_temp=0
+-
+-    for path in $PATHS; do
+-        for file in $(ls $path 2>/dev/null); do
+-            if [ -f "$file" ]; then
+-                current_temp=$(awk '{print int($1/1000)}' "$file" 2>/dev/null)
+-
+-                # Check if it's a number
+-                case "$current_temp" in
+-                    ''|*[!0-9]*)
+-                        continue
+-                        ;;
+-                esac
+-
+-                if [ "$current_temp" -gt "$max_temp" ]; then
+-                    max_temp=$current_temp
+-                fi
+-            fi
+-        done
+-    done
+-
+-    if [ "$max_temp" -gt 0 ]; then
+-        echo "$max_temp"
+-    else
+-        echo "null"
+-    fi
+-}
+-
+-TEMP=$(find_cpu_temp)
+-echo "${TEMP}°"
++exec "$HOME"/.config/bspwm/bin/fbsd-status cputemp
+diff --git a/config/dunst/dunstrc b/config/dunst/dunstrc
+index 01749da..29e8416 100644
+--- a/config/dunst/dunstrc
++++ b/config/dunst/dunstrc
+@@ -54,8 +54,8 @@ corners = all
+ sticky_history = yes
+ history_length = 25
+ 
+-dmenu = /usr/bin/dmenu -p dunst:
+-browser = /usr/bin/xdg-open
++dmenu = /usr/local/bin/dmenu -p dunst:
++browser = /usr/local/bin/xdg-open
+ always_run_script = true
+ ignore_dbusclose = false
+ 
+diff --git a/config/geany/geany.conf b/config/geany/geany.conf
+index e852b25..1560818 100644
+--- a/config/geany/geany.conf
++++ b/config/geany/geany.conf
+@@ -186,7 +186,7 @@ replace_close_dialog=true
+ [plugins]
+ load_plugins=true
+ custom_plugin_path=
+-active_plugins=/usr/lib/geany/splitwindow.so;
++active_plugins=/usr/local/lib/geany/splitwindow.so;
+ 
+ [VTE]
+ send_cmd_prefix=
+@@ -202,7 +202,7 @@ run_in_vte=false
+ skip_run_script=false
+ cursor_blinks=false
+ scrollback_lines=500
+-shell=/usr/bin/zsh
++shell=/usr/local/bin/zsh
+ colour_fore=#FFFFFF
+ colour_back=#000000
+ last_dir=
+diff --git a/config/jgmenu/prepend.csv b/config/jgmenu/prepend.csv
+index 8596514..4335827 100644
+--- a/config/jgmenu/prepend.csv
++++ b/config/jgmenu/prepend.csv
+@@ -52,7 +52,7 @@ Logout,bspc quit,system-log-out
+ 
+ ^tag(exit)
+ Block computer,ScreenLocker -r,system-lock-screen
+-Reboot,systemctl reboot,system-reboot
+-Shutdown,systemctl poweroff,system-shutdown
++Reboot,power reboot,system-reboot
++Shutdown,power poweroff,system-shutdown
+ 
+ ^tag(lx-apps)
+diff --git a/home/.zshrc b/home/.zshrc
+index b97dfbb..5202acb 100644
+--- a/home/.zshrc
++++ b/home/.zshrc
+@@ -115,10 +115,10 @@ PS1='%B%F{blue}%f%b  %B%F{magenta}%n%f%b $(dir_icon)  %B%F{red}%~%f%b${vcs_in
+ #  ┌─┐┬  ┬ ┬┌─┐┬┌┐┌┌─┐
+ #  ├─┘│  │ ││ ┬││││└─┐
+ #  ┴  ┴─┘└─┘└─┘┴┘└┘└─┘
+-source /usr/share/zsh/plugins/fzf-tab-git/fzf-tab.zsh
+-source /usr/share/zsh/plugins/zsh-autosuggestions/zsh-autosuggestions.zsh
+-source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+-source /usr/share/zsh/plugins/zsh-history-substring-search/zsh-history-substring-search.zsh
++source $HOME/.local/share/zsh/fzf-tab/fzf-tab.zsh
++source /usr/local/share/zsh-autosuggestions/zsh-autosuggestions.zsh
++source /usr/local/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
++source $HOME/.local/share/zsh/zsh-history-substring-search/zsh-history-substring-search.zsh
+ 
+ bindkey '^[[A' history-substring-search-up
+ bindkey '^[[B' history-substring-search-down
+@@ -147,9 +147,7 @@ fi
+ #  ┌─┐┬  ┬┌─┐┌─┐
+ #  ├─┤│  │├─┤└─┐
+ #  ┴ ┴┴─┘┴┴ ┴└─┘
+-alias mirrors="sudo reflector --verbose --latest 5 --country 'United States' --age 6 --sort rate --save /etc/pacman.d/mirrorlist"
+-alias update="paru -Syu --nocombinedupgrade"
+-alias grub-update="sudo grub-mkconfig -o /boot/grub/grub.cfg"
++alias update="sudo pkg update && sudo pkg upgrade"
+ 
+ alias music="ncmpcpp"
+ 
+diff --git a/misc/asciiart/skullys b/misc/asciiart/skullys
+index fde811a..fe0f40f 100755
+--- a/misc/asciiart/skullys
++++ b/misc/asciiart/skullys
+@@ -1,4 +1,4 @@
+-#!/bin/bash
++#!/usr/bin/env bash
+ #          ██              ██  ██
+ #         ░██             ░██ ░██
+ #   ██████░██  ██ ██   ██ ░██ ░██  ██████
+diff --git a/misc/asciiart/skullz b/misc/asciiart/skullz
+index e830e7f..4933d48 100755
+--- a/misc/asciiart/skullz
++++ b/misc/asciiart/skullz
+@@ -1,4 +1,4 @@
+-#!/bin/bash
++#!/usr/bin/env bash
+ 
+ #          ██              ██  ██
+ #         ░██             ░██ ░██
+diff --git a/misc/asciiart/zfetch b/misc/asciiart/zfetch
+index d26bf24..792c203 100755
+--- a/misc/asciiart/zfetch
++++ b/misc/asciiart/zfetch
+@@ -81,48 +81,15 @@ CBD=$(tput bold)
+ CNC=$(tput sgr0)
+ 
+ get_init() {
+-	if pidof -q systemd; then
+-		echo 'systemd'
+-	elif [ -f '/sbin/openrc' ]; then
+-		echo 'openrc'
+-	elif [ -f '/sbin/dinit' ]; then
+-		echo 'dinit'
+-	else
+-		cut -d ' ' -f 1 /proc/1/comm
+-	fi
++	echo 'rc.d'
+ }
+ 
+ get_uptime() {
+-		uptime -p | sed 's/up//'
++	"$HOME"/.config/bspwm/bin/fbsd-status uptime | sed 's/up//'
+ }
+ 
+ get_pkg_count() {
+-	package_managers=('xbps-install' 'apk' 'port' 'apt' 'pacman' 'nix' 'dnf' 'rpm' 'emerge' 'eopkg')
+-	for package_manager in "${package_managers[@]}"; do
+-		if command -v "$package_manager" 2>/dev/null >&2; then
+-			case "$package_manager" in
+-			xbps-install) xbps-query -l | wc -l ;;
+-			apk) apk search | wc -l ;;
+-			apt) if [ "$kernel" != "Darwin" ]; then 
+-					echo $(($(apt list --installed 2>/dev/null | wc -l) - 1))
+-				 else
+-					echo 0
+-				 fi
+-				 ;;
+-			pacman) pacman -Q | wc -l ;;
+-			nix) nix-env -qa --installed '*' | wc -l ;;
+-			dnf) dnf list installed | wc -l ;;
+-			rpm) rpm -qa | wc -l ;;
+-			emerge) qlist -I | wc -l ;;
+-			port) port installed 2>/dev/null | wc -l | awk 'NR==1{print $1}' ;;
+-			eopkg) eopkg li | wc -l ;;
+-			esac
+-
+-			# if a package manager is found return from the function
+-			return
+-		fi
+-	done
+-	echo 0
++	pkg info -q | wc -l | tr -d " "
+ }
+ 
+ # Get package information formatted
+@@ -141,12 +108,12 @@ distro() {
+ }
+ 
+ storage() {
+-    df -h --output=used / | awk 'NR == 2 { print $1 }'
++	"$HOME"/.config/bspwm/bin/fbsd-status disk
+ }
+ 
+ # Get Memory usage
+-get_mem () {
+-  free --mega | awk 'NR == 2 { print $3" MB" }'
++get_mem() {
++	sysctl -n hw.physmem hw.usermem | awk 'NR==1{t=$1} NR==2{printf "%d MB\n", (t-$1)/1000000}'
+ }
+ 
+ # Get DE/WM
+diff --git a/misc/bin/sysfetch b/misc/bin/sysfetch
+index b9cca02..21fc73b 100755
+--- a/misc/bin/sysfetch
++++ b/misc/bin/sysfetch
+@@ -45,16 +45,16 @@ COLORBAR=${c}$(printf "\033[37m█\033[0m▒░")
+ 
+ name=$USER
+ host=$(uname -n)
+-distro=$(uname -o | awk -F '"' '/PRETTY_NAME/ { print $2 }' /etc/os-release)
+-packages=$(pacman -Q | wc -l)
++distro=$(uname -sr)
++packages=$(pkg info -q | wc -l)
+ wm=$(xprop -id "$(xprop -root -notype | awk '$1=="_NET_SUPPORTING_WM_CHECK:"{print $5}')" -notype -f _NET_WM_NAME 8t | grep "WM_NAME" | cut -f2 -d \")
+-storage=$(df -h --output=used / | awk 'NR == 2 { print $1 }')
++storage=$("$HOME"/.config/bspwm/bin/fbsd-status disk)
+ term=$(ps -o sid= -p "$$" | xargs ps -o ppid= -p | xargs ps -o comm= -p)
+-uptm=$(uptime -p | sed -e 's/hour/hr/' -e 's/hours/hrs/' -e 's/minutes/mins/' -e 's/minute/min/' -e 's/up //')
++uptm=$("$HOME"/.config/bspwm/bin/fbsd-status uptime | sed -e 's/hour/hr/' -e 's/hours/hrs/' -e 's/minutes/mins/' -e 's/minute/min/' -e 's/up //')
+ 
+-c_lvl=$(printf "%.0f" "$(grep 'cpu ' /proc/stat | awk '{usage=($2+$4)*100/($2+$4+$5)} END {print usage}')")
++c_lvl=$(printf "%.0f" "$(ps -A -o %cpu= | awk -v n="$(sysctl -n hw.ncpu)" '{s+=$1} END {u=s/n; if (u>100) u=100; print u}')")
+ CPU=$(printf "%-4s\033m%-5s%-25s \n" "${CGR}cpu${CNC} " "$c_lvl%" "$(draw "$c_lvl" 14)")
+-ram_lvl=$(free | awk '/Mem:/ {print int($3/$2 * 100.0)}')
++ram_lvl=$(sysctl -n hw.physmem hw.usermem | awk 'NR==1{t=$1} NR==2{print int((t-$1)*100/t)}')
+ RAM=$(printf "%-4s\033m%-5s%-25s \n" "${CYE}ram${CNC} " "$ram_lvl%" "$(draw "$ram_lvl" 14)")
+ disk_lvl=$(df -h | grep '/$' | tr -s ' ' | cut -d ' ' -f5 | sed 's/%//')
+ DISK=$(printf "%-4s\033m%-5s%-25s \n" "${CCY}disk${CNC} " "$disk_lvl%" "$(draw "$disk_lvl" 14)")
